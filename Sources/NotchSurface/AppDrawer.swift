@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import AppKit
 import NotchCore
 import NotchTheme
 import SwiftUI
@@ -100,6 +101,41 @@ struct AppDrawer: View {
 /// An app's symbol on a rounded plate, as the drawer and the editor's tray show it: lit for the
 /// open app, a little brighter under the pointer.
 struct AppIcon: View {
+    @AppStorage(NotchPreferences.launcherStyleKey) private var style = "theme"
+    @Environment(\.theme) private var theme
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    private var tint: Color {
+        let ink = theme.color(.ink)
+        guard style == "colour", contrast != .increased else { return ink }
+        let base: Color
+        switch feature {
+        case .home: base = .purple
+        case .media: base = .pink
+        case .sound: base = .cyan
+        case .shelf: base = .blue
+        case .clipboard: base = .indigo
+        case .calendar: base = .red
+        case .tasks: base = .green
+        case .notes: base = .yellow
+        case .shortcuts: base = .purple
+        case .timer: base = .orange
+        case .network: base = .cyan
+        case .mirror: base = .gray
+        case .prompter: base = .blue
+        case .usage: base = .mint
+        case .agents: base = .teal
+        }
+        // Keep coloured glyphs readable against both Paper and the dark themes.
+        let fraction = theme.appearance.colorScheme == .light ? 0.42 : 0.32
+        let source = NSColor(base).usingColorSpace(.sRGB)
+        let target = NSColor(ink).usingColorSpace(.sRGB)
+        guard let source, let target, let mixed = source.blended(withFraction: fraction, of: target) else {
+            return ink
+        }
+        return Color(nsColor: mixed)
+    }
+
     let feature: FeatureID
     var lit = false
     var hovering = false
@@ -108,9 +144,17 @@ struct AppIcon: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: compact ? 10 : 13, style: .continuous)
         ThemeIcon(feature, size: compact ? 18 : 21)
+            .foregroundStyle(tint)
             .frame(width: compact ? 36 : 42, height: compact ? 36 : 42)
-            .themePlatter(lit ? 0.16 : hovering ? 0.14 : 0.07, in: shape)
-            .overlay(shape.strokeBorder(.themeInk.opacity(hovering ? 0.28 : 0.1), lineWidth: 0.5))
+            .themePlatter(lit ? 0.16 : hovering ? 0.14 : style == "minimal" ? 0 : 0.07, in: shape)
+            .background {
+                if style == "colour" { shape.fill(tint.opacity(0.09)) }
+            }
+            .overlay {
+                if style != "minimal" || hovering {
+                    shape.strokeBorder(.themeInk.opacity(hovering ? 0.28 : 0.1), lineWidth: 0.5)
+                }
+            }
             .overlay {
                 if lit { shape.strokeBorder(.themeAccent, lineWidth: 1.5) }
             }

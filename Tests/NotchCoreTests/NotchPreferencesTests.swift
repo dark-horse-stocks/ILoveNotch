@@ -7,6 +7,22 @@ import Testing
 
 @MainActor
 struct NotchPreferencesTests {
+    @Test func favoritesKeepPrivacyChoicesAndRestoreOrder() {
+        let prefs = NotchPreferences(defaults: defaults, unavailable: [.agents])
+        prefs.moveToDrawer(.notes)
+        let oldOrder = prefs.tabOrder
+        let oldHidden = prefs.drawerOnly
+        prefs.arrangeFavorites([.timer, .mirror, .agents, .timer, .media])
+        #expect(prefs.rowTabs == [.timer, .media])
+        #expect(!prefs.isEnabled(.mirror))
+        #expect(NotchPreferences(defaults: defaults, unavailable: [.agents]).rowTabs == [.timer, .media])
+        prefs.arrangeFavorites([.mirror, .agents])
+        #expect(prefs.rowTabs == [.timer, .media])
+        prefs.restoreTabs(order: oldOrder, hidden: oldHidden)
+        #expect(prefs.tabOrder == oldOrder)
+        #expect(prefs.drawerOnly == oldHidden)
+    }
+
     /// A throwaway defaults domain per test.
     private let defaults = UserDefaults(suiteName: "NotchPreferencesTests.\(UUID().uuidString)")!
     /// Every tab except those that start off, like the camera mirror.

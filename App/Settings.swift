@@ -367,6 +367,7 @@ private struct GeneralPage: View {
 private struct AppearancePage: View {
     @Bindable var preferences: NotchPreferences
     let previewAnimation: () -> Void
+    @AppStorage(NotchPreferences.launcherStyleKey) private var launcherStyle = "theme"
     @State private var previousRow: (order: [FeatureID], hidden: Set<FeatureID>)?
 
     private func arrange(_ ids: [FeatureID]) {
@@ -397,6 +398,14 @@ private struct AppearancePage: View {
                 Text("Favourite tabs")
             } footer: {
                 Text("Only enabled tools appear. Other apps stay in All Apps. Restore is available until you leave this page.")
+            }
+            Section("All Apps") {
+                Picker("Icon style", selection: $launcherStyle) {
+                    Text("Theme").tag("theme")
+                    Text("Colour").tag("colour")
+                    Text("Minimal").tag("minimal")
+                }
+                .pickerStyle(.segmented)
             }
             Section("Theme") {
                 ThemePicker(themeID: $preferences.themeID, glassAvailable: Self.glassAvailable, accents: preferences.themeAccents)

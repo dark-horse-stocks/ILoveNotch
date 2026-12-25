@@ -339,8 +339,11 @@ public final class NotchPreferences {
         drawerOnly.remove(feature)
     }
 
+    public nonisolated static let launcherStyleKey = "launcherIconStyle"
+
     /// Restores every preference to its default.
     public func reset() {
+        defaults.removeObject(forKey: Self.launcherStyleKey)
         disabledFeatures = Self.offByDefault
         tabOrder = available
         drawerOnly = []
