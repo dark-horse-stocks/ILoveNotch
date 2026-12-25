@@ -1,0 +1,29 @@
+name: Design preview
+on:
+  push:
+    branches: [design/ilovenotch-3]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: design-preview-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    if: github.repository == 'dark-horse-stocks/ILoveNotch' && github.ref == 'refs/heads/design/ilovenotch-3'
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - run: brew install xcodegen
+      - run: make build CONFIGURATION=Debug XCODEBUILD_ARGS='ONLY_ACTIVE_ARCH=YES'
+      - run: make test TEST_FLAGS=--no-parallel
+      - run: ditto -c -k --keepParent .build/xcode/Build/Products/Debug/ILoveNotch.app ILoveNotch-preview.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ILoveNotch-preview-${{ github.sha }}
+          path: ILoveNotch-preview.zip
+          retention-days: 7
