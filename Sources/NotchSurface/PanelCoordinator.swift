@@ -63,6 +63,13 @@ public final class PanelCoordinator {
         }
     }
 
+    public func setPinned(_ pinned: Bool) {
+        for controller in controllers {
+            let state = controller.engine.state.presentation
+            if state.openTab != nil && state.isPinned != pinned { controller.engine.send(.togglePin) }
+        }
+    }
+
     /// Whether screen sharing, recordings, and screenshots leave every notch out.
     public var hidesFromCapture = false {
         didSet { for controller in controllers { controller.hidesFromCapture = hidesFromCapture } }

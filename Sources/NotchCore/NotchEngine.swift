@@ -27,6 +27,7 @@ public final class NotchEngine {
 
     /// Asked when a hover deadline fires. Tracking-area events can go missing or arrive spuriously
     /// while views update, so the surface answers from the real cursor position.
+    @ObservationIgnored public var timing: ((Deadline, Duration) -> Duration)?
     @ObservationIgnored public var pointerCheck: (() -> PointerCheck)?
 
     @ObservationIgnored private var timers: [Deadline: Task<Void, Never>] = [:]
@@ -76,7 +77,8 @@ public final class NotchEngine {
 
     private func run(_ effect: NotchEffect) {
         switch effect {
-        case .schedule(let deadline, let delay):
+        case .schedule(let deadline, let standard):
+            let delay = timing?(deadline, standard) ?? standard
             timers[deadline]?.cancel()
             // Sleep off the main actor so a cancelled timer never wakes the main thread; only a timer
             // that fires hops back. Tolerance lets macOS coalesce the wakeup (Apple's energy guidance).

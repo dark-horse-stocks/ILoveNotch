@@ -27,7 +27,15 @@ final class NotchController {
         metrics = NotchMetrics(screen: screen, standIn: standIn)
         self.preferences = preferences
         panel = NotchWindow(frame: metrics.panelFrame)
-        let view = NotchView(engine: engine, metrics: metrics, preferences: preferences, content: content)
+        engine.timing = { [preferences] deadline, standard in
+            switch deadline {
+            case .hoverDwell: .milliseconds(min(1200, max(50, preferences.hoverDelay)))
+            case .collapseGrace: .milliseconds(min(2000, max(100, preferences.closeDelay)))
+            case .activityEnd: standard
+            }
+        }
+        let view = NotchView(engine: engine, metrics: metrics, preferences: preferences,
+                             content: content, displayKey: screen.uuid)
         panel.contentView = NotchHostingView(rootView: view)
         panel.onCancel = { [weak self] in self?.engine.send(.dismiss) }
         engine.onPresentationChange = { [weak self] old, new in self?.render(from: old, to: new) }

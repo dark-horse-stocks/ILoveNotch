@@ -7,6 +7,21 @@ import Testing
 
 @MainActor
 struct NotchPreferencesTests {
+    @Test func displayAndTimingPreferencesSurviveRelaunch() {
+        let prefs = NotchPreferences(defaults: defaults)
+        prefs.displayThemes["external"] = "paper"
+        prefs.hoverEnabled = false
+        prefs.closeDelay = 600
+        let second = NotchPreferences(defaults: defaults)
+        #expect(second.displayThemes["external"] == "paper")
+        #expect(!second.hoverEnabled)
+        #expect(second.closeDelay == 600)
+        second.reset()
+        #expect(second.displayThemes.isEmpty)
+        #expect(second.hoverEnabled)
+        #expect(second.closeDelay == 250)
+    }
+
     @Test func hoverPlayerExpandsOnExplicitSelection() {
         let prefs = NotchPreferences(defaults: defaults)
         var state = NotchState()

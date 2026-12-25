@@ -37,6 +37,7 @@ struct NotchView: View {
     let metrics: NotchMetrics
     let preferences: NotchPreferences
     let content: NotchContent
+    var displayKey: String = ""
     /// Editing the tab row, right in the drawer; nil outside edit mode.
     @State var editor: TabEditor? = nil
     /// Every app as a grid, over the open tab (`AppDrawer`).
@@ -61,7 +62,7 @@ struct NotchView: View {
     /// The chosen theme, with the accent picked for it, which everything inside the notch reads from
     /// the environment.
     private var theme: Theme {
-        let id = preferences.themeID
+        let id = preferences.displayThemes[displayKey] ?? preferences.themeID
         return Themes.theme(id).styled(
             accent: preferences.themeAccents[id], glow: preferences.themeGlows[id],
             corner: preferences.cornerAdjustment, scale: preferences.readingScale)
@@ -129,7 +130,11 @@ struct NotchView: View {
         .environment(\.theme, open ? theme : theme.onBlack)
         .gradientSymbols()
         .contentShape(outline)
-        .onHover { engine.send($0 ? .pointerEntered : .pointerExited) }
+        .onHover { inside in
+            if !inside || preferences.hoverEnabled || engine.state.presentation.openTab != nil {
+                engine.send(inside ? .pointerEntered : .pointerExited)
+            }
+        }
         .onTapGesture { engine.send(.clicked) }
         .dropDestination(for: URL.self) { urls, _ in
             justDropped = true
@@ -765,7 +770,10 @@ struct NotchView: View {
                 .frame(height: 5)
                 .overlay(alignment: .leading) {
                     GeometryReader { track in
-                        Capsule().fill(.themeInk).frame(width: track.size.width * min(max(level, 0), 1))
+                        Capsule()
+                            .fill(contrast == .increased ? ThemeStyle.themeInk : .themeAccent)
+                            .frame(width: track.size.width * min(max(level, 0), 1))
+                            .overlay(Capsule().strokeBorder(.themeInk.opacity(0.45), lineWidth: 0.5))
                     }
                 }
                 .accessibilityHidden(true)

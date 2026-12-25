@@ -42,6 +42,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         let isOpen = coordinator.presentations.contains { $0.openTab != nil }
         menu.addItem(menuItem(isOpen ? "Close Notch" : "Open Notch", symbol: "rectangle.topthird.inset.filled",
                               #selector(togglePanel)))
+        let pinItem = menuItem("Keep Open", symbol: "pin", #selector(togglePin))
+        pinItem.state = coordinator.presentations.contains { $0.isPinned } ? .on : .off
+        menu.addItem(pinItem)
         let apps = submenu("Open App", symbol: "square.grid.2x2", in: menu)
         for feature in preferences.tabs {
             let item = menuItem(feature.title, symbol: feature.symbol, #selector(openTab(_:)))
@@ -103,6 +106,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     }
 
     @objc private func togglePanel() { coordinator.toggleNotch() }
+    @objc private func togglePin() {
+        if !coordinator.presentations.contains(where: { $0.openTab != nil }) { coordinator.toggleNotch() }
+        coordinator.setPinned(!coordinator.presentations.contains { $0.isPinned })
+    }
+
     @objc private func toggleDisplays() { preferences.showOnAllDisplays.toggle() }
 
     @objc private func openTab(_ sender: NSMenuItem) {
@@ -135,6 +143,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         let scale: Double
         let corners: Double
         let motion: String
+        let hover: Bool?
+        let openDelay: Int?
+        let closeDelay: Int?
         let quick: Bool
         let priority: String
         let row: [String]
@@ -157,7 +168,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             icons: storage.string(forKey: NotchPreferences.launcherStyleKey) ?? "theme",
             list: storage.bool(forKey: "launcher.list"), labels: p.tabLabels,
             width: p.expandedSize.width, height: p.expandedSize.height, scale: p.readingScale,
-            corners: p.cornerAdjustment, motion: p.animationStyle.rawValue, quick: p.quickView,
+            corners: p.cornerAdjustment, motion: p.animationStyle.rawValue,
+            hover: p.hoverEnabled, openDelay: p.hoverDelay, closeDelay: p.closeDelay, quick: p.quickView,
             priority: p.activityPriority, row: p.rowTabs.map(\.rawValue),
             tiles: home.tiles.map(\.rawValue), sizes: home.tileSizes)
     }
@@ -188,6 +200,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         p.readingScale = layout.scale
         p.cornerAdjustment = layout.corners
         p.animationStyle = motion
+        p.hoverEnabled = layout.hover ?? true
+        p.hoverDelay = layout.openDelay ?? 100
+        p.closeDelay = layout.closeDelay ?? 250
         p.quickView = layout.quick
         p.activityPriority = layout.priority
         p.resizeExpanded(to: CGSize(width: layout.width, height: layout.height))

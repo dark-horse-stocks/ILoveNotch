@@ -225,6 +225,12 @@ public final class NotchPreferences {
     /// App Sandbox can't run.
     public let available: [FeatureID]
 
+    public var displayThemes: [String: String] {
+        didSet { defaults.set(displayThemes, forKey: "studio.displayThemes") }
+    }
+    public var hoverDelay: Int { didSet { defaults.set(hoverDelay, forKey: "studio.hover") } }
+    public var closeDelay: Int { didSet { defaults.set(closeDelay, forKey: "studio.close") } }
+    public var hoverEnabled: Bool { didSet { defaults.set(hoverEnabled, forKey: "studio.hoverOn") } }
     public var studioFont: String { didSet { defaults.set(studioFont, forKey: "studio.font") } }
     public var studioSymbols: String { didSet { defaults.set(studioSymbols, forKey: "studio.symbols") } }
     public var studioMaterial: String { didSet { defaults.set(studioMaterial, forKey: "studio.material") } }
@@ -237,6 +243,10 @@ public final class NotchPreferences {
 
     public init(defaults: UserDefaults = .standard, unavailable: Set<FeatureID> = []) {
         self.defaults = defaults
+        displayThemes = defaults.dictionary(forKey: "studio.displayThemes") as? [String: String] ?? [:]
+        hoverDelay = defaults.object(forKey: "studio.hover") as? Int ?? 100
+        closeDelay = defaults.object(forKey: "studio.close") as? Int ?? 250
+        hoverEnabled = defaults.object(forKey: "studio.hoverOn") as? Bool ?? true
         studioFont = defaults.string(forKey: "studio.font") ?? "theme"
         studioSymbols = defaults.string(forKey: "studio.symbols") ?? "theme"
         studioMaterial = defaults.string(forKey: "studio.material") ?? "theme"
@@ -366,6 +376,10 @@ public final class NotchPreferences {
 
     /// Restores every preference to its default.
     public func reset() {
+        displayThemes = [:]
+        hoverDelay = 100
+        closeDelay = 250
+        hoverEnabled = true
         studioFont = "theme"
         studioSymbols = "theme"
         studioMaterial = "theme"

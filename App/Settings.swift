@@ -442,7 +442,20 @@ private struct StudioControls: View {
             Slider(value: $preferences.cornerAdjustment, in: -8...8, step: 1) {
                 Text("Lower corners · \(Int(look.radii.notchBottom)) pt")
             }
-            Toggle("Compact player when hovering Media", isOn: $preferences.quickView)
+            Toggle("Open on hover", isOn: $preferences.hoverEnabled)
+            if preferences.hoverEnabled {
+                Picker("Open delay", selection: $preferences.hoverDelay) {
+                    ForEach([50, 100, 200, 350, 500, 800], id: \.self) { ms in
+                        Text("\(ms) ms").tag(ms)
+                    }
+                }
+                Toggle("Compact player when hovering Media", isOn: $preferences.quickView)
+            }
+            Picker("Close delay", selection: $preferences.closeDelay) {
+                ForEach([100, 250, 400, 600, 1000, 1500], id: \.self) { ms in
+                    Text("\(ms) ms").tag(ms)
+                }
+            }
             Picker("Preferred live activity", selection: $preferences.activityPriority) {
                 Text("Automatic").tag("auto")
                 ForEach(preferences.tabs, id: \.self) { tab in Text(tab.title).tag(tab.rawValue) }
@@ -765,6 +778,15 @@ private struct DisplaysPage: View {
                         ForEach(NotchlessStyle.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
+                    Picker("Theme on \(screen.localizedName)", selection: Binding(
+                        get: { preferences.displayThemes[screen.uuid] ?? "" },
+                        set: { preferences.displayThemes[screen.uuid] = $0.isEmpty ? nil : $0 }
+                    )) {
+                        Text("Use main theme").tag("")
+                        ForEach(Themes.all) { theme in
+                            Text(theme.name).tag(theme.id)
+                        }
+                    }
                 }
                 if screens.isEmpty {
                     Text("None connected").foregroundStyle(.secondary)
