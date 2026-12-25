@@ -44,6 +44,9 @@ struct NotesView: View {
                 HStack(spacing: 10) {
                     if !pageOnly || notes.selected == nil {
                         list.frame(width: min(208, max(142, area.size.width * 0.35)))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 4)
+                            .themePlatter(0.045, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
                     if let note = notes.selected {
                         VStack(spacing: 4) {
@@ -56,10 +59,14 @@ struct NotesView: View {
                                             .frame(width: 24, height: 20)
                                     }
                                     .help(pageOnly ? "Show notes" : "Focus on this note")
-                                    Text(note.title).lineLimit(1).themeFont(.display, size: 12, weight: .semibold)
+                                    Text(note.modified, format: .dateTime.month(.abbreviated).day().hour().minute())
+                                        .themeFont(.body, size: 11, weight: .medium)
+                                        .foregroundStyle(.themeSecondary).lineLimit(1)
+                                        .help("Last modified")
                                     Spacer(minLength: 0)
                                     Button(action: newNote) {
-                                        ThemeSymbol("square.and.pencil").frame(width: 24, height: 20)
+                                        ThemeSymbol("square.and.pencil").frame(width: 26, height: 22)
+                                            .background(.themeAccent.opacity(0.18), in: Capsule())
                                     }.help("New note")
                                 }
                                 .themeFont(.body, size: 12)

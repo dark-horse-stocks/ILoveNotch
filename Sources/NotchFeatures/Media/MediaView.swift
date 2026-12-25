@@ -889,8 +889,38 @@ struct MediaView: View {
     /// The smallest notch drops the note, so the message never clips.
     private var idle: some View {
         ViewThatFits(in: .vertical) {
+            HStack(spacing: 18) {
+                RecordSleeve().frame(width: 132, height: 96)
+                VStack(alignment: .leading, spacing: 7) {
+                    Text("Now Playing").themeFont(.display, size: 20, weight: .semibold)
+                    Text(media.source == .adapter ? "Play a track in any supported app." : "Play a track in Music or Spotify.")
+                        .themeFont(.body, size: 12).foregroundStyle(.themeSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 6) {
+                        playerLink("Music", id: "com.apple.Music")
+                        playerLink("Spotify", id: "com.spotify.client")
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(16)
+            .themePlatter(0.07, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .frame(maxHeight: .infinity)
             idle(note: true)
             idle(note: false)
+        }
+    }
+
+    @ViewBuilder private func playerLink(_ title: String, id: String) -> some View {
+        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
+            Button {
+                NSWorkspace.shared.openApplication(at: url, configuration: .init(), completionHandler: nil)
+            } label: {
+                Text(title).themeFont(.body, size: 12, weight: .semibold)
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .foregroundStyle(.themeInk)
+                    .themePlatter(0.14, in: Capsule())
+            }.buttonStyle(PressableButtonStyle())
         }
     }
 

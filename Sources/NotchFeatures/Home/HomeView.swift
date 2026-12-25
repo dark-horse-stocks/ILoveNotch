@@ -205,8 +205,38 @@ public struct HomeView: View {
         }
     }
 
+    private func quickTools(width: CGFloat) -> some View {
+        let available: [FeatureID] = [.shelf, .notes, .clipboard, .shortcuts]
+        let visible = available.filter { tabs.contains($0) }.prefix(max(1, Int(width / 41)))
+        return HStack(spacing: 5) {
+            ForEach(Array(visible), id: \.self) { id in
+                Button { open(id) } label: {
+                    ThemeIcon(id, size: 17)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .themePlatter(0.09, in: RoundedRectangle(cornerRadius: min(radius, 12)))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressableButtonStyle())
+                .help(id.title).accessibilityLabel(id.title)
+            }
+        }
+    }
+
     private func page(_ tiles: [Placed]) -> some View {
         ZStack(alignment: .topLeading) {
+            // Fill the unused space below the player when Prompter is off, without adding
+            // a persisted tile, changing the packing order or starting extra features.
+            if home.editing == nil, let music = tiles.first(where: { $0.tile == .music }),
+               music.frame.height >= 88, music.frame.minX == 0,
+               let bottom = tiles.map({ $0.frame.maxY }).max() {
+                let y = music.frame.maxY + Self.gap
+                let free = CGRect(x: 0, y: y, width: music.frame.width, height: max(0, bottom - y))
+                if free.height >= 38 && !tiles.contains(where: { $0.frame.intersects(free) }) {
+                    quickTools(width: free.width)
+                        .frame(width: free.width, height: free.height)
+                        .offset(y: y)
+                }
+            }
             ForEach(tiles) { placed in
                 tile(placed, among: tiles)
                     .frame(width: placed.frame.width, height: placed.frame.height)
@@ -278,11 +308,19 @@ public struct HomeView: View {
             .padding(.vertical, placed.frame.height < 50 ? 8 : 10)
             .allowsHitTesting(!editing)
             .background {
-                if theme.id != "midnight" { glow(tile).clipShape(shape) }
+                if theme.id == "midnight", !reduceTransparency {
+                    let tint = glowSpot(tile)?.color ?? cardTint(tile)
+                    shape.fill(LinearGradient(
+                        colors: [tint.opacity(tile == .music ? 0.30 : 0.18), tint.opacity(0.035), .clear],
+                        startPoint: .topLeading, endPoint: .bottomTrailing))
+                } else { glow(tile).clipShape(shape) }
             }
             .overlay {
                 if theme.id == "midnight" {
-                    shape.strokeBorder(.themeInk.opacity(0.09), lineWidth: 0.5).allowsHitTesting(false)
+                    shape.strokeBorder(LinearGradient(
+                        colors: [cardTint(tile).opacity(0.46), ink.opacity(0.08), ink.opacity(0.14)],
+                        startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.8)
+                        .allowsHitTesting(false)
                 }
             }
             .background { backing(HomeTile.allCases.firstIndex(of: tile) ?? 0, in: shape) }
@@ -616,6 +654,16 @@ public struct HomeView: View {
         }
     }
 
+    private func cardTint(_ tile: HomeTile) -> Color {
+        switch tile {
+        case .music, .script: theme.color(.accent)
+        case .event: Color(red: 1, green: 0.53, blue: 0.58)
+        case .tasks, .usage: Color(red: 0.35, green: 0.88, blue: 0.74)
+        case .timer, .notes: Color(red: 1, green: 0.72, blue: 0.36)
+        case .network, .clipboard, .shortcuts: Color(red: 0.43, green: 0.73, blue: 1)
+        }
+    }
+
     private func glowSpot(_ tile: HomeTile) -> (color: Color, center: UnitPoint)? {
         let color: Color? =
             switch tile {
@@ -727,7 +775,23 @@ public struct HomeView: View {
                 musicRow(now)
             }
         } else {
-            notice(.media, "Nothing playing")
+            ViewThatFits(in: .vertical) {
+                VStack(alignment: .leading, spacing: 8) {
+                    header(.media)
+                    HStack(spacing: 12) {
+                        RecordSleeve().frame(width: 80, height: 58)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Now Playing").themeFont(.display, size: 15, weight: .semibold)
+                                .lineLimit(2).minimumScaleFactor(0.85)
+                            Text("Open player").themeFont(.body, size: 11).foregroundStyle(secondary)
+                        }
+                    }
+                }
+                HStack(spacing: 8) {
+                    RecordSleeve().frame(width: 40, height: 30)
+                    Text("Open player").themeFont(.body, size: 12, weight: .semibold)
+                }
+            }
         }
     }
 
@@ -870,9 +934,31 @@ public struct HomeView: View {
         calendar.events(on: Calendar.current.startOfDay(for: .now)).first { !$0.isAllDay && $0.end > .now }
     }
 
+    private func calendarGlance(_ title: String) -> some View {
+        let date = Date.now
+        return HStack(spacing: 9) {
+            Text(date, format: .dateTime.day())
+                .themeFont(.numbers, size: 20, weight: .semibold)
+                .frame(width: 34, height: 32)
+                .background(ink.opacity(0.10), in: RoundedRectangle(cornerRadius: min(9, radius)))
+            ViewThatFits(in: .vertical) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(date, format: .dateTime.weekday(.wide).month(.abbreviated))
+                        .themeFont(.body, size: 10, weight: .medium).foregroundStyle(secondary)
+                    Text(title).themeFont(.display, size: 13, weight: .semibold)
+                }
+                Text(title).themeFont(.body, size: 12, weight: .medium)
+            }
+            .lineLimit(1).minimumScaleFactor(0.8)
+            Spacer(minLength: 0)
+            ThemeSymbol("chevron.right").themeFont(.body, size: 10).foregroundStyle(secondary)
+        }
+        .frame(maxHeight: .infinity)
+    }
+
     @ViewBuilder private var event: some View {
         if calendar.access != .granted {
-            notice(.calendar, "Allow access in the Calendar tab")
+            calendarGlance("Connect Calendar")
         } else if let next = nextEvent {
             // "in 18 min" moves on once a minute.
             TimelineView(.everyMinute) { _ in
@@ -895,7 +981,7 @@ public struct HomeView: View {
                 }
             }
         } else {
-            notice(.calendar, "Nothing else today")
+            calendarGlance("Free for the day")
         }
     }
 
@@ -965,11 +1051,25 @@ public struct HomeView: View {
     // MARK: Tasks
 
     /// As many tasks as fit, soonest due first, each ticked off in place.
+    private func taskGlance(_ title: String) -> some View {
+        ViewThatFits(in: .vertical) {
+            VStack(alignment: .leading, spacing: 7) {
+                header(.tasks)
+                Spacer(minLength: 0)
+                ThemeSymbol("checkmark.circle")
+                    .themeFont(.body, size: 26, weight: .medium)
+                    .foregroundStyle(theme.id == "midnight" ? cardTint(.tasks) : ink)
+                Text(title).themeFont(.display, size: 13, weight: .semibold).lineLimit(2)
+            }
+            Text(title).themeFont(.body, size: 12, weight: .medium)
+        }
+    }
+
     @ViewBuilder private var taskList: some View {
         if tasks.access != .granted {
-            notice(.tasks, "Allow access in the Tasks tab")
+            taskGlance("Connect Tasks")
         } else if tasks.tasks.isEmpty {
-            notice(.tasks, "Nothing to do")
+            taskGlance("All clear")
         } else {
             ViewThatFits(in: .vertical) {
                 taskStack(5, header: true)

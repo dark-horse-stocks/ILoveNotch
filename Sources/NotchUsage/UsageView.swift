@@ -141,6 +141,9 @@ private struct UsageHeader: View {
         let snapshots = usage.enabledProviders.compactMap { usage.snapshots[$0.id] }
         let today = snapshots.compactMap { $0.dollars(for: "Today") }
         HStack(spacing: 8) {
+            if today.isEmpty {
+                Text("AI usage").themeFont(.display, size: 13, weight: .semibold)
+            }
             if !today.isEmpty {
                 HStack(spacing: 4) {
                     Text("Today").foregroundStyle(.themeSecondary)
@@ -153,8 +156,8 @@ private struct UsageHeader: View {
             Spacer(minLength: 0)
             if let latest = snapshots.map(\.refreshedAt).max() {
                 Text(Self.updated(latest, now: now))
-                    .themeFont(.body, size: 10)
-                    .foregroundStyle(.themeInk.opacity(0.45))
+                    .themeFont(.body, size: 11)
+                    .lineLimit(1).foregroundStyle(.themeSecondary)
             }
             RefreshButton(spinning: !usage.refreshing.isEmpty) { Task { await usage.refreshAll(force: true) } }
         }
@@ -207,7 +210,12 @@ private struct ProviderTile: View {
         .padding(size.height < CardGrid.full.height ? 8 : 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)  // the grid's size
         .background {
-            if theme.controls == nil {
+            if theme.id == "midnight" {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(LinearGradient(
+                        colors: [style.start.opacity(0.21), style.end.opacity(0.045), .clear],
+                        startPoint: .topLeading, endPoint: .bottomTrailing))
+            } else if theme.controls == nil {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(
                         LinearGradient(
@@ -216,7 +224,10 @@ private struct ProviderTile: View {
             }
         }
         .overlay {
-            if theme.controls == nil {
+            if theme.id == "midnight" {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(style.start.opacity(0.3), lineWidth: 0.8)
+            } else if theme.controls == nil {
                 RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.themeInk.opacity(0.08))
             }
         }

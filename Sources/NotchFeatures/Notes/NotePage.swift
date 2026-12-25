@@ -23,7 +23,7 @@ struct NotePage: View {
 
     nonisolated static let bodySize: CGFloat = 13
 
-    nonisolated static func headingSize(_ level: Int) -> CGFloat { level == 1 ? 16 : level == 2 ? 13.5 : 12.5 }
+    nonisolated static func headingSize(_ level: Int) -> CGFloat { level == 1 ? 19 : level == 2 ? 16 : 14 }
 
     var body: some View {
         let editing = editorFocused.wrappedValue
@@ -262,7 +262,15 @@ struct NotePage: View {
                 shape.fill(.themeInk.opacity(0.08)).offset(x: 3, y: 3)
                 shape.fill(theme.surface.color.color)
             }
-            Color.clear.themePlatter(0.06, in: shape)
+            Color.clear.themePlatter(0.07, in: shape)
+            if theme.controls?.style != .outline {
+                shape.strokeBorder(.themeInk.opacity(0.12), lineWidth: 0.75)
+                if !reduceTransparency {
+                    let tint = note.color?.swatch ?? theme.color(.accent)
+                    shape.fill(LinearGradient(
+                        colors: [tint.opacity(0.12), .clear], startPoint: .topLeading, endPoint: .center))
+                }
+            }
             if let color = note.color?.swatch {
                 if theme.appearance == .light {
                     color.frame(height: 3).frame(maxHeight: .infinity, alignment: .top).clipShape(shape)

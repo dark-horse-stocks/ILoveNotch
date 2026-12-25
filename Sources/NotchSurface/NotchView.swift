@@ -291,6 +291,11 @@ struct NotchView: View {
         let shape = RoundedRectangle(cornerRadius: max(theme.radii.notchBottom - inset, 4), style: .continuous)
         return shape.fill(surface.color.color)
             .overlay {
+                if theme.id == "midnight", !reduceTransparency, contrast != .increased {
+                    shape.fill(LinearGradient(
+                        colors: [theme.color(.accent).opacity(0.17), .clear, Color.indigo.opacity(0.12)],
+                        startPoint: .topLeading, endPoint: .bottomTrailing))
+                }
                 if let pattern = surface.pattern {
                     shape.fill(ImagePaint(image: Image(nsImage: Self.tile(pattern))))
                 }
@@ -571,6 +576,7 @@ struct NotchView: View {
         let wantsNames = preferences.tabLabels == "names"
             || (preferences.tabLabels == "theme" && theme.tabLabels == .text)
         let named = wantsNames && namesFit(names)
+        let symbolAndName = named && !terminal && namesFit(names.map { "MMM" + $0 })
         return HStack(spacing: Self.tabSpacing) {
             ForEach(Array(zip(tabs, names)), id: \.0) { tab, name in
                 let lit = tab == selected && !drawer
@@ -585,9 +591,12 @@ struct NotchView: View {
                     // tab stands out by its pill and brightness, never by a bigger or filled glyph.
                     Group {
                         if named {
-                            Text(name)
-                                .themeFont(.body, size: Self.tabTextSize, weight: inverted && lit ? .bold : .medium)
-                                .padding(.horizontal, Self.tabTextPadding)
+                            HStack(spacing: 4) {
+                                if symbolAndName { ThemeIcon(tab, size: 14) }
+                                Text(name)
+                                    .themeFont(.body, size: Self.tabTextSize, weight: inverted && lit ? .bold : .medium)
+                            }
+                            .padding(.horizontal, Self.tabTextPadding)
                         } else {
                             ThemeIcon(tab).frame(width: tabWidth)
                         }
@@ -662,6 +671,9 @@ struct NotchView: View {
         Button(action: action) {
             ThemeIcon(icon)
                 .frame(width: Self.headerButtonWidth, height: 26)
+                .background {
+                    if lit { Circle().fill(.themeAccent.opacity(0.22)) }
+                }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

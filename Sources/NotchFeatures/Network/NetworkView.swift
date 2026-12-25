@@ -134,8 +134,8 @@ private struct LiveStrip: View {
                 .themeFont(.numbers, size: compact ? 11.5 : 13, weight: .bold, design: .rounded)
                 MinuteCanvas(samples: network.recent)
                     .frame(maxWidth: .infinity)
-                    .frame(height: compact ? 14 : 18)
-                if peak > 0 {
+                    .frame(height: compact ? 16 : 24)
+                if peak > 0 && !compact {
                     let speed = NetworkFeature.speed(peak)
                     Text(look.words(look == .console ? "Max" : "Peak") + " \(speed.value) \(speed.unit)")
                         .themeFont(.body, size: compact ? 10 : 11, weight: .medium)
@@ -146,7 +146,7 @@ private struct LiveStrip: View {
             .monospacedDigit()
             .lineLimit(1)
             .padding(.horizontal, look == .printed ? 2 : compact ? 8 : 10)
-            .frame(height: compact ? 22 : 26)
+            .frame(height: compact ? 24 : 34)
             .background { backing(look) }
             .contentShape(Rectangle())
         }
@@ -191,6 +191,14 @@ private struct LiveStrip: View {
         } else {
             Color.clear.themePlatter(
                 open ? 0.12 : 0.07, in: RoundedRectangle(cornerRadius: compact ? 11 : 13, style: .continuous))
+                .background {
+                    if theme.id == "midnight" {
+                        let palette = NetworkTint(theme)
+                        RoundedRectangle(cornerRadius: compact ? 11 : 13, style: .continuous)
+                            .fill(LinearGradient(colors: [palette.downInk.opacity(0.16), palette.upInk.opacity(0.08)],
+                                                 startPoint: .leading, endPoint: .trailing))
+                    }
+                }
         }
     }
 

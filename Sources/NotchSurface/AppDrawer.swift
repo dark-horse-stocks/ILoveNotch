@@ -50,6 +50,8 @@ struct AppDrawer: View {
                     }
                     .help(listMode ? "Grid view" : "List view")
                     Button("Edit", action: edit)
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(.themeAccent.opacity(0.16), in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .themeFont(.body, size: 12, weight: .medium)
@@ -65,7 +67,7 @@ struct AppDrawer: View {
                         ForEach(matches, id: \.self) { app in
                             Button { open(app) } label: {
                                 HStack(spacing: 10) {
-                                    ThemeIcon(app, size: 16).frame(width: 22)
+                                    AppIcon(feature: app, lit: app == current, compact: true)
                                     Text(app.title).themeFont(.body, size: 13, weight: .medium)
                                     Spacer()
                                     Text(!preferences.isEnabled(app) ? "Off" :
@@ -97,7 +99,7 @@ struct AppDrawer: View {
 
     private func grid(compact: Bool) -> some View {
         let apps = matches
-        let width: CGFloat = compact ? 54 : 66
+        let width: CGFloat = compact ? 58 : 72
         return LazyVGrid(
             columns: [GridItem(.adaptive(minimum: width, maximum: width), spacing: compact ? 2 : 6)],
             spacing: compact ? 6 : 10
@@ -167,13 +169,18 @@ struct AppDrawer: View {
 /// An app's symbol on a rounded plate, as the drawer and the editor's tray show it: lit for the
 /// open app, a little brighter under the pointer.
 struct AppIcon: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(NotchPreferences.launcherStyleKey) private var style = "theme"
     @Environment(\.theme) private var theme
     @Environment(\.colorSchemeContrast) private var contrast
 
+    private var hasColour: Bool {
+        contrast != .increased && (style == "colour" || (style == "theme" && theme.id == "midnight"))
+    }
+
     private var tint: Color {
         let ink = theme.color(.ink)
-        guard style == "colour", contrast != .increased else { return ink }
+        guard hasColour else { return ink }
         let base: Color
         switch feature {
         case .home: base = .purple
@@ -209,12 +216,25 @@ struct AppIcon: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: compact ? 10 : 13, style: .continuous)
-        ThemeIcon(feature, size: compact ? 18 : 21)
-            .foregroundStyle(tint)
+        ThemeIcon(feature, size: compact ? 21 : 25)
+            .foregroundStyle(hasColour && theme.appearance == .dark ? Color.white : tint)
+            .shadow(color: hasColour ? .black.opacity(0.20) : .clear, radius: 1, y: 1)
             .frame(width: compact ? 36 : 42, height: compact ? 36 : 42)
             .themePlatter(lit ? 0.16 : hovering ? 0.14 : style == "minimal" ? 0 : 0.07, in: shape)
             .background {
-                if style == "colour" { shape.fill(tint.opacity(0.09)) }
+                if hasColour {
+                    let dark = theme.appearance == .dark
+                    shape.fill(LinearGradient(
+                        colors: [tint.opacity(dark ? 0.94 : 0.09), tint.opacity(dark ? 0.42 : 0.26)],
+                        startPoint: .topLeading, endPoint: .bottomTrailing))
+                    if dark {
+                        shape.fill(LinearGradient(colors: [.black.opacity(0.05), .black.opacity(0.34)],
+                                                  startPoint: .top, endPoint: .bottom))
+                    }
+                    shape.strokeBorder(LinearGradient(
+                        colors: [Color.white.opacity(0.48), .clear, tint.opacity(0.6)],
+                        startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
+                }
             }
             .overlay {
                 if style != "minimal" || hovering {
@@ -222,8 +242,10 @@ struct AppIcon: View {
                 }
             }
             .overlay {
-                if lit { shape.strokeBorder(.themeAccent, lineWidth: 1.5) }
+                if lit { shape.inset(by: -2).stroke(.themeAccent, lineWidth: 1.5) }
             }
+            .scaleEffect(hovering && !reduceMotion ? 1.06 : 1)
+            .offset(y: hovering && !reduceMotion ? -1 : 0)
     }
 }
 
@@ -260,11 +282,12 @@ struct TileLabel<Icon: View>: View {
         VStack(spacing: compact ? 3 : 4) {
             icon
             Text(title)
-                .themeFont(.body, size: compact ? 10 : 11, weight: .medium)
+                .themeFont(.body, size: compact ? 10.5 : 11.5, weight: .medium)
+                .minimumScaleFactor(0.8)
                 .foregroundStyle(.themeInk.opacity(hovering ? 1 : 0.86))
                 .lineLimit(1)
         }
-        .frame(width: compact ? 54 : 66)
+        .frame(width: compact ? 58 : 72)
     }
 }
 

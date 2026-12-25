@@ -47,6 +47,7 @@ public struct FeatureUnavailableView: View {
     let title: String
     let message: String
     let action: (label: String, perform: () -> Void)?
+    @Environment(\.theme) private var appearance
 
     public init(symbol: String, title: String, message: String, action: (label: String, perform: () -> Void)? = nil) {
         self.symbol = symbol
@@ -67,8 +68,21 @@ public struct FeatureUnavailableView: View {
 
     private func content(symbol shown: Bool) -> some View {
         VStack(spacing: 6) {
-            if shown { ThemeSymbol(symbol).themeFont(.body, size: 22, weight: .semibold).opacity(0.8) }
-            Text(title).themeFont(.body, .headline)
+            if shown {
+                ThemeSymbol(symbol)
+                    .themeFont(.body, size: 23, weight: .semibold)
+                    .foregroundStyle(.themeInk)
+                    .frame(width: 48, height: 48)
+                    .background {
+                        let shape = RoundedRectangle(cornerRadius: appearance.controls?.radius ?? 15, style: .continuous)
+                        shape.fill(LinearGradient(
+                            colors: [appearance.color(.accent).opacity(0.34), appearance.color(.ink).opacity(0.05)],
+                            startPoint: .topLeading, endPoint: .bottomTrailing))
+                        shape.strokeBorder(.themeAccent.opacity(0.36), lineWidth: 1)
+                    }
+                    .padding(.bottom, 3)
+            }
+            Text(title).themeFont(.display, size: shown ? 16 : 13, weight: .semibold)
             Text(message)
                 .themeFont(.body, .caption)
                 .foregroundStyle(.themeSecondary)
@@ -80,7 +94,8 @@ public struct FeatureUnavailableView: View {
                     .themeFont(.body, .caption, weight: .semibold)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
-                    .themePlatter(0.15, in: Capsule())
+                    .foregroundStyle(.themeOnAccent)
+                    .background(.themeAccent, in: Capsule())
             }
         }
     }
@@ -221,5 +236,68 @@ extension URL {
     /// Opens a System Settings privacy pane, e.g. "Privacy_Calendars".
     public static func privacySettings(_ pane: String) -> URL {
         URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)")!
+    }
+}
+
+/// Static artwork for an idle player. No animation timeline or media session is needed.
+struct RecordSleeve: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        GeometryReader { proxy in
+            let side = min(proxy.size.width / 1.38, proxy.size.height)
+            let accent = theme.color(.accent)
+            let corner = min(theme.controls?.radius ?? 12, side * 0.15)
+            ZStack(alignment: .leading) {
+                ZStack {
+                    Circle().fill(AngularGradient(
+                        colors: [.black, Color(white: 0.30), .black, Color(white: 0.20), .black],
+                        center: .center))
+                    ForEach(1...6, id: \.self) { ring in
+                        Circle().stroke(Color.white.opacity(0.13), lineWidth: 0.55)
+                            .padding(side * CGFloat(ring) * 0.045)
+                    }
+                    Circle().fill(accent).padding(side * 0.32)
+                    Circle().fill(.black).padding(side * 0.46)
+                }
+                .frame(width: side * 0.94, height: side * 0.94)
+                .offset(x: side * 0.43)
+                ZStack {
+                    LinearGradient(colors: [accent, Color(red: 0.99, green: 0.61, blue: 0.47)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                    Circle().fill(Color.white.opacity(0.86))
+                        .frame(width: side * 0.32, height: side * 0.32)
+                        .offset(x: side * 0.14, y: -side * 0.12)
+                    ForEach(0..<3, id: \.self) { layer in
+                        Mountains(depth: CGFloat(layer))
+                            .fill(Color(red: 0.10, green: 0.07, blue: 0.25).opacity(0.38 + Double(layer) * 0.21))
+                    }
+                }
+                .frame(width: side, height: side)
+                .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: corner, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.28), lineWidth: 0.8))
+                .shadow(color: .black.opacity(0.28), radius: side * 0.07, x: side * 0.05, y: side * 0.03)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private struct Mountains: Shape {
+        let depth: CGFloat
+        func path(in rect: CGRect) -> Path {
+            var path = Path()
+            path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+            for step in 0...32 {
+                let x = CGFloat(step) / 32
+                let y = 0.52 + 0.13 * depth + 0.10 * sin(x * 6 + depth * 3)
+                let ripple = 0.025 * cos(x * 16 + depth)
+                path.addLine(to: CGPoint(x: rect.width * x, y: rect.height * (y + ripple)))
+            }
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.closeSubpath()
+            return path
+        }
     }
 }

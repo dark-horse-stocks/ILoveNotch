@@ -6,8 +6,18 @@
   "appearance": "dark",
   "surface": {
     "kind": "solid",
-    "color": "#0C0C0F",
-    "band": "#000000"
+    "color": "#11111C",
+    "band": "#000000",
+    "glow": {
+      "colors": [
+        "#AB9BFF",
+        "#6685FF",
+        "#EB95BF",
+        "#72D9CB"
+      ],
+      "strength": 0.34,
+      "radius": 25
+    }
   },
   "colors": {
     "ink": "#F5F5F7",
