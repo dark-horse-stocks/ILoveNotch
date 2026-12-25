@@ -25,6 +25,10 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         menu.removeAllItems()
         menu.addItem(.sectionHeader(title: "ILoveNotch \(Updater.version)"))
         menu.addItem(menuItem("Settings…", symbol: "gearshape", #selector(showSettings), key: ","))
+        menu.addItem(menuItem("Appearance…", symbol: "paintbrush", #selector(openAppearancePage)))
+        menu.addItem(menuItem("Displays…", symbol: "display", #selector(openDisplaysPage)))
+        menu.addItem(menuItem("Activities…", symbol: "bell", #selector(openActivitiesPage)))
+        menu.addItem(.separator())
         for item in updateItems() { menu.addItem(item) }
         menu.addItem(.separator())
         menu.addItem(menuItem("About ILoveNotch", symbol: "info.circle", #selector(showAbout)))
@@ -71,6 +75,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     }
 
     @objc private func showSettings() { openSettings(nil) }
+    @objc private func openAppearancePage() { openSettings(.appearance) }
+    @objc private func openDisplaysPage() { openSettings(.displays) }
+    @objc private func openActivitiesPage() { openSettings(.activities) }
     @objc private func showAbout() { openSettings(.about) }
     @objc private func showReleaseNotes() { NSWorkspace.shared.open(Links.releaseNotes(Updater.shortVersion)) }
     @objc private func sponsor() { NSWorkspace.shared.open(Links.sponsor) }

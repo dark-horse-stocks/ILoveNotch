@@ -360,7 +360,7 @@ struct CalendarView: View {
         .padding(.horizontal, 10)
         .padding(.top, 4)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .themePlatter(0.06, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .themePlatter(0.08, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func tasksTitle(_ count: Int) -> some View {
@@ -551,7 +551,7 @@ private struct EventRow: View {
                 .frame(width: 34, alignment: .trailing)
             CalendarDot(color: onAccent ? theme.color(.onAccent) : event.color?.color ?? theme.color(.ink), size: 7)
             Text(event.title)
-                .themeFont(.display, size: 12.5, weight: .semibold)
+                .themeFont(.display, size: 13, weight: .semibold)
                 .lineLimit(1)
             Spacer(minLength: 2)
             if hovering, event.isEditable {
@@ -755,7 +755,7 @@ private struct EventEditor: View {
                 CalendarDot(color: event.color?.color ?? theme.color(.ink), size: 7)
                 TextField("Title", text: $title)
                     .textFieldStyle(.plain)
-                    .themeFont(.display, size: 12.5, weight: .semibold)
+                    .themeFont(.display, size: 13, weight: .semibold)
                     .focused($focused)
                     .takesKeyboard(true)
                     .onSubmit { if canSave { save(title, start, end) } }

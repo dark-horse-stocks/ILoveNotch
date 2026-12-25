@@ -307,7 +307,7 @@ private struct FeedRow: View {
                 shape.strokeBorder(ask.opacity(0.4), lineWidth: 1)
             }
         }
-        .themePlatter(hovering && !pending ? 0.06 : 0, in: shape)
+        .themePlatter(hovering && !pending ? 0.11 : 0, in: shape)
         .contentShape(shape)
         .onTapGesture(perform: open)
         .onHover { hovering = $0 }
@@ -346,7 +346,7 @@ private struct FeedRow: View {
                 .foregroundStyle(tint)
         case .dots, .diary:
             ThemeSymbol(Self.symbols[event.kind] ?? "circle")
-                .themeFont(.body, size: 8, weight: .bold)
+                .themeFont(.body, size: 9, weight: .bold)
                 .foregroundStyle(tint)
                 .frame(width: Self.marker, height: Self.marker)
                 .background {

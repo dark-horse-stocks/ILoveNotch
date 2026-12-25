@@ -344,13 +344,13 @@ private struct NoteRow: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: theme.controls?.radius ?? 10, style: .continuous)
         let underTitle = theme.controls?.selection == .underline || theme.controls?.selection == .dot
         VStack(alignment: .leading, spacing: 1) {
             HStack(spacing: 6) {
                 NoteDot(color: note.color, size: 7)
                 Text(note.title)
-                    .themeFont(.display, size: 12, weight: .semibold)
+                    .themeFont(.display, size: 13, weight: .semibold)
                     .lineLimit(1)
                     .background {
                         if isSelected, underTitle { mark(Capsule()) }
@@ -359,19 +359,19 @@ private struct NoteRow: View {
                 accessory
             }
             Text(note.excerpt.isEmpty ? Self.when(note.modified) : "\(Self.when(note.modified)) · \(note.excerpt)")
-                .themeFont(.body, size: 10)
-                .opacity(0.65)
+                .themeFont(.body, size: 11)
+                .opacity(0.8)
                 .lineLimit(1)
                 .padding(.leading, 13)
         }
         .themeSelectionInk(isSelected && !underTitle, unlit: 1)
         .padding(.horizontal, 7)
-        .padding(.vertical, 4)
+        .padding(.vertical, 6)
         .background {
             if isSelected, !underTitle {
                 mark(shape)
             } else if hovering, !isSelected {
-                Color.clear.themePlatter(0.07, in: shape)
+                Color.clear.themePlatter(0.1, in: shape)
             }
         }
         .contentShape(Rectangle())

@@ -214,7 +214,7 @@ struct MediaView: View {
             if let subtitle, !subtitle.isEmpty {
                 Text(subtitle)
                     .themeFont(.body, size: large ? 14 : 13)
-                    .foregroundStyle(.themeInk.opacity(0.6))
+                    .foregroundStyle(.themeSecondary)
                     .lineLimit(1)
                     .id(subtitle)
                     .transition(.push(from: .bottom))
@@ -934,7 +934,7 @@ private struct QueueRow: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(item.title).themeFont(.body, size: 12, weight: .medium)
                     if let artist = item.artist {
-                        Text(artist).themeFont(.body, size: 10.5).foregroundStyle(.themeInk.opacity(0.5))
+                        Text(artist).themeFont(.body, size: 11).foregroundStyle(.themeSecondary)
                     }
                 }
                 .lineLimit(1)

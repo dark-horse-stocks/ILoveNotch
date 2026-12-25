@@ -143,7 +143,7 @@ private struct UsageHeader: View {
         HStack(spacing: 8) {
             if !today.isEmpty {
                 HStack(spacing: 4) {
-                    Text("Today").foregroundStyle(.themeInk.opacity(0.5))
+                    Text("Today").foregroundStyle(.themeSecondary)
                     Text(MetricFormatter.number(today.reduce(0, +), kind: .dollars, style: .row))
                         .fontWeight(.semibold)
                         .contentTransition(.numericText())
@@ -481,7 +481,7 @@ private struct MeterRow: View {
                 PaceBadge(meter: meter, now: now)
             }
             .themeFont(.body, size: 10)
-            .foregroundStyle(.themeInk.opacity(0.5))
+            .foregroundStyle(.themeSecondary)
         }
         .accessibilityElement(children: .combine)
     }
@@ -500,7 +500,7 @@ private struct SpendRow: View {
             HStack(spacing: 6) {
                 ForEach(chips, id: \.0) { period, values in
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(period).themeFont(.body, size: 9, weight: .medium).foregroundStyle(.themeInk.opacity(0.5))
+                        Text(period).themeFont(.body, size: 10, weight: .medium).foregroundStyle(.themeSecondary)
                         Text(values.first.map { MetricFormatter.string(for: $0, style: .row) } ?? "–")
                             .themeFont(.numbers, size: 12, weight: .semibold, design: .rounded)
                             .monospacedDigit()
@@ -680,7 +680,7 @@ private struct TrayItem: View {
                             .offset(x: 2, y: 2)
                     }
                 if labeled {
-                    Text(provider.name).themeFont(.body, size: 9, weight: .medium).lineLimit(1).fixedSize()
+                    Text(provider.name).themeFont(.body, size: 10, weight: .medium).lineLimit(1).fixedSize()
                 }
             }
             .opacity(signedIn || hovering ? 1 : 0.55)

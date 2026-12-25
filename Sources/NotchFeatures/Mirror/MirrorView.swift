@@ -283,7 +283,7 @@ struct MirrorStage<Picture: View>: View {
     private func caption(_ text: String) -> some View {
         Text(text.uppercased())
             .tracking(0.6)
-            .themeFont(.body, size: 9.5, weight: .semibold)
+            .themeFont(.body, size: 10.5, weight: .semibold)
             .foregroundStyle(.themeSecondary)
             .lineLimit(1)
             .accessibilityAddTraits(.isHeader)
@@ -406,7 +406,7 @@ struct MirrorStage<Picture: View>: View {
                 Text(mirror.warmth.title).fixedSize()
                 Spacer(minLength: 0)
                 ThemeSymbol("arrow.clockwise")
-                    .themeFont(.body, size: 9, weight: .semibold)
+                    .themeFont(.body, size: 10, weight: .semibold)
                     .foregroundStyle(.themeSecondary)
             }
             .themeFont(.body, size: 11, weight: .semibold)

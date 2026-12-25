@@ -21,7 +21,7 @@ struct NotePage: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.theme) private var theme
 
-    nonisolated static let bodySize: CGFloat = 12
+    nonisolated static let bodySize: CGFloat = 13
 
     nonisolated static func headingSize(_ level: Int) -> CGFloat { level == 1 ? 16 : level == 2 ? 13.5 : 12.5 }
 
@@ -48,7 +48,7 @@ struct NotePage: View {
 
     private var reading: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 5) {
                 if note.isEmpty {
                     Text("Write something").themeFont(.body, size: Self.bodySize).foregroundStyle(.themeTertiary)
                 } else {

@@ -357,7 +357,7 @@ struct NotchView: View {
     }
 
     private func expanded(tab: FeatureID, pinned: Bool) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: preferences.expandedSize.height >= 290 ? 12 : 8) {
             // Liquid Glass controls, as a macOS 26 toolbar groups them: the tabs in one capsule,
             // All Apps in its own circle apart from them, and the pin with Settings. Editing keeps
             // this screen: the tabs wiggle where they are, and Done stands in for the pin and Settings.
@@ -401,7 +401,7 @@ struct NotchView: View {
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .reportsFrame(to: editor, \.gridFrame)
-                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 1.04)))
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 1.015)))
             } else {
                 content.tab(tab)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -409,7 +409,7 @@ struct NotchView: View {
                     .scrollIndicators(.never)
                     .id(tab)
                     .transition(tabTransition)
-                    .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.74), value: tab)
+                    .animation(reduceMotion ? nil : .spring(response: 0.26, dampingFraction: 0.9), value: tab)
             }
         }
         .coordinateSpace(.named(TabEditor.space))
@@ -442,14 +442,14 @@ struct NotchView: View {
     private static let headerHeight: CGFloat = 26
     private static let headerButtonWidth: CGFloat = 26
     /// More room between the tabs' glass and All Apps' than the spacing, so the two read as apart.
-    private static let appsGap: CGFloat = 4
+    private static let appsGap: CGFloat = 6
     /// Symbols that aren't the open tab or a lit button.
-    private static let unlit = 0.7
+    private static let unlit = 0.78
 
-    /// What the tabs share of the header at the smallest open size: all but the margins and the
+    /// What the tabs share of the header at the current open size: all but the margins and the
     /// controls beside them (All Apps after its gap, then the pin and Settings side by side).
     private var tabRoom: CGFloat {
-        NotchPreferences.minimumExpandedSize.width - contentPadding.leading - contentPadding.trailing
+        preferences.expandedSize.width - contentPadding.leading - contentPadding.trailing
             - Self.appsGap - 3 * Self.headerButtonWidth - 3 * Self.tabSpacing - mascotRoom
     }
 
@@ -468,12 +468,12 @@ struct NotchView: View {
         }
         let room =
             preferences.expandedSize.width - contentPadding.leading - contentPadding.trailing - Self.appsGap
-            - 3 * Self.headerButtonWidth - CGFloat(names.count + 2) * Self.tabSpacing
+            - 3 * Self.headerButtonWidth - CGFloat(names.count + 2) * Self.tabSpacing - mascotRoom
         return width.rounded(.up) <= room
     }
 
     /// The widest tab that still fits `count` tabs into `room`, up to 32 pt. Tabs keep that width at
-    /// every size, and each tab added makes them a little narrower instead of crowding the row.
+    /// wider sizes when space permits, then shrink to keep the whole row available.
     static func tabWidth(count: Int, room: CGFloat) -> CGFloat {
         let count = CGFloat(max(count, 1))
         return min(32, ((room - tabSpacing * (count - 1)) / count).rounded(.down))
@@ -580,7 +580,7 @@ struct NotchView: View {
                 .keyframeAnimator(initialValue: CGSize(width: 1, height: 1), trigger: selected) { capsule, scale in
                     capsule.scaleEffect(scale)
                 } keyframes: { _ in
-                    let stretch: CGFloat = reduceMotion ? 1 : 1.3
+                    let stretch: CGFloat = reduceMotion ? 1 : 1.08
                     KeyframeTrack(\.width) {
                         SpringKeyframe(stretch, duration: 0.12)
                         SpringKeyframe(reduceMotion ? 1 : 0.94, duration: 0.14)
@@ -594,7 +594,7 @@ struct NotchView: View {
                 }
         }
         .background(GlassPlatter(shape: Capsule()))
-        .animation(reduceMotion ? nil : .spring(response: 0.38, dampingFraction: 0.64), value: selected)
+        .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.88), value: selected)
         .contextMenu {
             Button("Edit Tabs\u{2026}", action: startEditing)
         }

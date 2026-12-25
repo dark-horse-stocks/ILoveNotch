@@ -106,7 +106,7 @@ struct ClipboardView: View {
             }
             .themeFont(.body, .caption2)
             .monospacedDigit()
-            .foregroundStyle(.themeInk.opacity(0.5))
+            .foregroundStyle(.themeSecondary)
             Spacer(minLength: 0)
             HStack(spacing: 0) {
                 if selecting {

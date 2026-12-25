@@ -135,7 +135,7 @@ public struct HomeView: View {
         if short {
             widths = Array(repeating: (size.width - CGFloat(columns - 1) * gap) / CGFloat(columns), count: columns)
         } else {
-            let right = max((size.width - gap) / 2, min(240, size.width * 0.58))
+            let right = max((size.width - gap) / 2, min(240, size.width * 0.53))
             let left = size.width - gap - right
             widths = [(left - gap) / 2, (left - gap) / 2, (right - gap) / 2, (right - gap) / 2]
         }
@@ -269,7 +269,14 @@ public struct HomeView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, placed.frame.height < 50 ? 8 : 10)
             .allowsHitTesting(!editing)
-            .background { glow(tile).clipShape(shape) }
+            .background {
+                if theme.id != "midnight" { glow(tile).clipShape(shape) }
+            }
+            .overlay {
+                if theme.id == "midnight" {
+                    shape.strokeBorder(.themeInk.opacity(0.09), lineWidth: 0.5).allowsHitTesting(false)
+                }
+            }
             .background { backing(HomeTile.allCases.firstIndex(of: tile) ?? 0, in: shape) }
             .foregroundStyle(ink)
             .overlay {

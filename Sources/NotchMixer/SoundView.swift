@@ -808,7 +808,7 @@ private struct LevelSlider: View {
                 }
                 Text(title).lineLimit(1)
                 Spacer(minLength: 0)
-                Text("\(percent)%").monospacedDigit().foregroundStyle(.themeInk.opacity(0.5))
+                Text("\(percent)%").monospacedDigit().foregroundStyle(.themeSecondary)
             }
             .themeFont(.body, size: 10.5, weight: .medium)
             GeometryReader { proxy in

@@ -299,6 +299,21 @@ public final class NotchPreferences {
         drawerOnly.insert(feature)
     }
 
+    public func restoreTabs(order: [FeatureID], hidden: Set<FeatureID>) {
+        guard order.count == tabOrder.count, Set(order) == Set(tabOrder) else { return }
+        guard order.contains(where: { isEnabled($0) && !hidden.contains($0) }) else { return }
+        tabOrder = order
+        drawerOnly = hidden
+    }
+
+    public func arrangeFavorites(_ requested: [FeatureID]) {
+        var seen = Set<FeatureID>()
+        let chosen = requested.filter { tabOrder.contains($0) && isEnabled($0) && seen.insert($0).inserted }
+        guard !chosen.isEmpty else { return }
+        tabOrder = chosen + tabOrder.filter { !seen.contains($0) }
+        drawerOnly = drawerOnly.filter { !isEnabled($0) }.union(tabOrder.filter { isEnabled($0) && !seen.contains($0) })
+    }
+
     public func isEnabled(_ feature: FeatureID) -> Bool { !disabledFeatures.contains(feature) }
 
     public func setEnabled(_ feature: FeatureID, _ enabled: Bool) {

@@ -567,7 +567,7 @@ struct TasksView: View {
                 .onAppear { Task { @MainActor in typing = true } }  // once the field is on screen
                 .padding(.horizontal, 7)
                 .frame(height: 24)
-                .themePlatter(0.1, in: RoundedRectangle(cornerRadius: look.cardRadius(theme), style: .continuous))
+                .themePlatter(0.08, in: RoundedRectangle(cornerRadius: look.cardRadius(theme), style: .continuous))
             if let parsed, parsed.hasDetails {
                 Text(summary(of: parsed))
                     .themeFont(look.detailRole, size: 10)
@@ -1270,7 +1270,7 @@ private struct CheckBox: View {
         ZStack {
             if square { box(Rectangle()) } else { box(Circle()) }
             if done {
-                ThemeSymbol("checkmark").themeFont(.body, size: 8, weight: .black).foregroundStyle(mark)
+                ThemeSymbol("checkmark").themeFont(.body, size: 9, weight: .black).foregroundStyle(mark)
             }
         }
     }

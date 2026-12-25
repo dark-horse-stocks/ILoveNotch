@@ -221,7 +221,7 @@ struct TimerView: View {
                 }
             }
             .themeFont(.body, size: small, weight: .semibold)
-            .foregroundStyle(.themeInk.opacity(0.62))
+            .foregroundStyle(.themeSecondary)
             .frame(maxWidth: inside * 0.7)
             Text(formatTime(left))
                 .themeFont(.display, size: ringStyle.digits * dial.scale, weight: .semibold, design: .rounded)
@@ -231,7 +231,7 @@ struct TimerView: View {
                 .shadow(color: ringStyle == .blocks ? glow(0.5) : .clear, radius: 6)
             Text(countdown.map { "left of \(Self.length($0.total))" } ?? "Pick a time")
                 .themeFont(.body, size: small)
-                .foregroundStyle(.themeInk.opacity(0.62))
+                .foregroundStyle(.themeSecondary)
                 .frame(maxWidth: inside * 0.7)
         }
         .lineLimit(1)
@@ -329,7 +329,7 @@ struct TimerView: View {
             }
         }
         .themeFont(.body, size: 11)
-        .foregroundStyle(.themeInk.opacity(0.62))
+        .foregroundStyle(.themeSecondary)
         .lineLimit(1)
     }
 
@@ -353,7 +353,7 @@ struct TimerView: View {
                     }
                 }
                 .themeFont(.body, size: 11, weight: .semibold)
-                .foregroundStyle(.themeInk.opacity(0.62))
+                .foregroundStyle(.themeSecondary)
                 .lineLimit(1)
                 countdownControls(countdown)
             } else {
@@ -406,7 +406,7 @@ struct TimerView: View {
         HStack(spacing: 6) {
             ThemeSymbol("plus")
                 .themeFont(.body, size: 10, weight: .semibold)
-                .foregroundStyle(.themeInk.opacity(0.62))
+                .foregroundStyle(.themeSecondary)
             TextField(
                 "Start a timer for this many minutes", text: $minutes,
                 prompt: theme.prompt("Or type minutes", .caption)
@@ -430,7 +430,7 @@ struct TimerView: View {
             }
             Text("⏎")
                 .themeFont(.body, size: 11)
-                .foregroundStyle(.themeInk.opacity(0.62))
+                .foregroundStyle(.themeSecondary)
                 .accessibilityHidden(true)
         }
         .padding(.horizontal, 9)
@@ -461,7 +461,7 @@ struct TimerView: View {
             Text("Mac stays awake until \(until == .distantFuture ? "turned off" : Self.clock(until))")
         }
         .themeFont(.body, size: 11)
-        .foregroundStyle(.themeInk.opacity(0.62))
+        .foregroundStyle(.themeSecondary)
         .lineLimit(1)
         .minimumScaleFactor(0.8)
     }
@@ -536,14 +536,14 @@ struct TimerView: View {
                 }
                 Text("until \(Self.clock(until))")
                     .themeFont(.body, size: 11)
-                    .foregroundStyle(.themeInk.opacity(0.62))
+                    .foregroundStyle(.themeSecondary)
             } else {
                 ThemeSymbol("cup.and.saucer.fill")
                     .themeFont(.body, size: large ? 30 : 22)
                     .foregroundStyle(timer.keepsAwake ? ThemeStyle.themeAccent : .themeInk.opacity(0.35))
                 Text(timer.keepsAwake ? "Until you turn it off" : "Sleeps as usual")
                     .themeFont(.body, size: 11)
-                    .foregroundStyle(.themeInk.opacity(0.62))
+                    .foregroundStyle(.themeSecondary)
             }
         }
         .lineLimit(1)
@@ -604,7 +604,7 @@ struct TimerView: View {
     private func explanation(_ text: String) -> some View {
         Text(text)
             .themeFont(.body, size: 11)
-            .foregroundStyle(.themeInk.opacity(0.62))
+            .foregroundStyle(.themeSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 

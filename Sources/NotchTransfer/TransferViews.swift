@@ -261,7 +261,7 @@ private struct ReceiveControl: View {
                 .accessibilityLabel("Visible to Android. Stop")
             } else if transfer.isVisible {
                 ThemeLabel("Visible", symbol: "dot.radiowaves.left.and.right")
-                    .foregroundStyle(.themeInk.opacity(0.6))
+                    .foregroundStyle(.themeSecondary)
                     .help("Android phones on this Wi-Fi can send files to this Mac with Quick Share")
             } else {
                 Button(action: transfer.receiveForTenMinutes) {

@@ -21,6 +21,13 @@ private let iconSets = Set(Themes.all.map(\.icons.set)).sorted()
 /// is a new choice in Settings.
 @MainActor
 struct ThemeTests {
+    @Test func midnightPalette() {
+        let theme = Themes.theme("midnight")
+        #expect(theme.id == "midnight")
+        #expect(theme.withAccent("#73DEBE").colors.accent.text == "#73DEBE")
+        #expect(theme.withAccent("#112233").colors.accent.text == "#B3A0FF")
+    }
+
     @Test func blackAndGlassShip() {
         let ids = Themes.all.map(\.id)
         #expect(ids.prefix(2) == ["black", "glass"], "Black first, the default")

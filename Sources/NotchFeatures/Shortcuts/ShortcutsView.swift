@@ -259,7 +259,7 @@ private struct Pad: View {
     @ViewBuilder private func backing(_ look: ShortcutsLook, in shape: RoundedRectangle) -> some View {
         switch look {
         case .glass:
-            Color.clear.themePlatter(hovering ? 0.12 : 0.06, in: shape)
+            Color.clear.themePlatter(hovering ? 0.15 : 0.08, in: shape)
                 .overlay {
                     if hovering { shape.strokeBorder(.themeInk.opacity(0.85), lineWidth: 1.5) }
                 }
@@ -666,7 +666,7 @@ private struct ListRow: View {
                 } else {
                     ThemeSymbol("play.fill").themeFont(.body, size: 9).opacity(0.7)
                 }
-                Text(name).themeFont(.body, size: 12, weight: .medium).lineLimit(1)
+                Text(name).themeFont(.body, size: 12, weight: .semibold).lineLimit(1)
                 Spacer(minLength: 0)
                 if favorite { ThemeSymbol("pin.fill").themeFont(.body, size: 9).opacity(0.5) }
             }

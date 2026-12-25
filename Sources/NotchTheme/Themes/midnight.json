@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "midnight",
+  "name": "Midnight",
+  "order": 2,
+  "appearance": "dark",
+  "surface": {
+    "kind": "solid",
+    "color": "#0C0C0F",
+    "band": "#000000"
+  },
+  "colors": {
+    "ink": "#F5F5F7",
+    "secondary": "#B9BAC6",
+    "tertiary": "#989AAA",
+    "fill": "#FFFFFF10",
+    "accent": "#B3A0FF",
+    "onAccent": "#101016",
+    "highlight": "#FFD28B",
+    "onHighlight": "#101016",
+    "series": [
+      "#81C7FF",
+      "#FFBA76"
+    ]
+  },
+  "accentChoices": [
+    "#B3A0FF",
+    "#81C7FF",
+    "#73DEBE",
+    "#FFBA76",
+    "#FF95B2",
+    "#F5F5F7"
+  ],
+  "fonts": {
+    "display": {
+      "family": "system",
+      "weight": "semibold"
+    },
+    "body": {
+      "family": "system"
+    },
+    "mono": {
+      "family": "system",
+      "design": "monospaced"
+    },
+    "numbers": {
+      "family": "system",
+      "design": "rounded"
+    }
+  },
+  "controls": {
+    "style": "fill",
+    "selection": "accent"
+  },
+  "icons": {
+    "everywhere": true,
+    "set": "sf-symbols",
+    "rendering": "monochrome"
+  },
+  "radii": {
+    "notchTop": 12,
+    "notchBottom": 28
+  },
+  "seekBar": {
+    "line": 3.5,
+    "cap": "round",
+    "rest": "solid",
+    "head": "dot",
+    "fill": "accent"
+  },
+  "waveform": {
+    "bar": 3,
+    "gap": 3,
+    "shape": "round",
+    "fill": "artwork"
+  }
+}

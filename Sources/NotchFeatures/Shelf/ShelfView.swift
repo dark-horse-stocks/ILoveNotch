@@ -237,7 +237,7 @@ private struct ShelfTile: View {
     /// Ticked, on a ringed tile.
     private var tick: some View {
         ThemeSymbol("checkmark")
-            .themeFont(.body, size: 8, weight: .bold)
+            .themeFont(.body, size: 9, weight: .bold)
             .foregroundStyle(.themeOnAccent)
             .frame(width: 16, height: 16)
             .background(.themeAccent, in: Circle())
@@ -491,7 +491,7 @@ private struct BarButton: View {
             .background {
                 if style == .prominent { shape.fill(.themeAccent) }
             }
-            .themePlatter(style == .prominent ? 0 : 0.1, in: Capsule())
+            .themePlatter(style == .prominent ? 0 : 0.13, in: Capsule())
             .contentShape(shape)
         }
         .help(help)

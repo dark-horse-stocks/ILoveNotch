@@ -30,7 +30,7 @@ struct AppDrawer: View {
 
     private func grid(compact: Bool) -> some View {
         let apps = preferences.tabOrder
-        let width: CGFloat = compact ? 48 : 60
+        let width: CGFloat = compact ? 54 : 66
         return LazyVGrid(
             columns: [GridItem(.adaptive(minimum: width, maximum: width), spacing: compact ? 2 : 6)],
             spacing: compact ? 6 : 10
@@ -81,9 +81,9 @@ struct AppDrawer: View {
     private func editTile(compact: Bool) -> some View {
         let editing = editor != nil
         return DrawerTile(title: editing ? "Done" : "Edit", compact: compact, dimmed: false) { hovering in
-            let shape = RoundedRectangle(cornerRadius: compact ? 9 : 11, style: .continuous)
-            ThemeIcon(editing ? .done : .edit, size: compact ? 17 : 19)
-                .frame(width: compact ? 38 : 46, height: compact ? 30 : 38)
+            let shape = RoundedRectangle(cornerRadius: compact ? 10 : 13, style: .continuous)
+            ThemeIcon(editing ? .done : .edit, size: compact ? 18 : 21)
+                .frame(width: compact ? 36 : 42, height: compact ? 36 : 42)
                 .themePlatter(editing ? 0.24 : hovering ? 0.1 : 0, in: shape)
                 .overlay(
                     shape.strokeBorder(
@@ -106,11 +106,14 @@ struct AppIcon: View {
     var compact = false
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: compact ? 9 : 11, style: .continuous)
-        ThemeIcon(feature, size: compact ? 17 : 19)
-            .frame(width: compact ? 38 : 46, height: compact ? 30 : 38)
-            .themePlatter(lit ? 0.24 : hovering ? 0.16 : 0.1, in: shape)
-            .overlay(shape.strokeBorder(.themeInk.opacity(lit ? 0.55 : 0.12), lineWidth: lit ? 1 : 0.5))
+        let shape = RoundedRectangle(cornerRadius: compact ? 10 : 13, style: .continuous)
+        ThemeIcon(feature, size: compact ? 18 : 21)
+            .frame(width: compact ? 36 : 42, height: compact ? 36 : 42)
+            .themePlatter(lit ? 0.16 : hovering ? 0.14 : 0.07, in: shape)
+            .overlay(shape.strokeBorder(.themeInk.opacity(hovering ? 0.28 : 0.1), lineWidth: 0.5))
+            .overlay {
+                if lit { shape.strokeBorder(.themeAccent, lineWidth: 1.5) }
+            }
     }
 }
 
@@ -127,7 +130,7 @@ private struct DrawerTile<Icon: View>: View {
     var body: some View {
         Button(action: action) {
             TileLabel(title: title, compact: compact, hovering: hovering) { icon(hovering) }
-                .opacity(dimmed ? 0.45 : 1)
+                .opacity(dimmed ? 0.72 : 1)
                 .contentShape(Rectangle())
         }
         .buttonStyle(TilePress())
@@ -147,19 +150,21 @@ struct TileLabel<Icon: View>: View {
         VStack(spacing: compact ? 3 : 4) {
             icon
             Text(title)
-                .themeFont(.body, size: compact ? 8.5 : 9.5, weight: .medium)
-                .foregroundStyle(.themeInk.opacity(hovering ? 0.9 : 0.65))
+                .themeFont(.body, size: compact ? 10 : 11, weight: .medium)
+                .foregroundStyle(.themeInk.opacity(hovering ? 1 : 0.86))
                 .lineLimit(1)
         }
-        .frame(width: compact ? 48 : 60)
+        .frame(width: compact ? 54 : 66)
     }
 }
 
 private struct TilePress: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.9 : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
@@ -172,11 +177,11 @@ private struct Entrance: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .scaleEffect(shown ? 1 : 0.82)
+            .scaleEffect(shown || reduceMotion ? 1 : 0.96)
             .opacity(shown ? 1 : 0)
             .onAppear {
                 let pop: Animation? =
-                    reduceMotion ? nil : .spring(response: 0.38, dampingFraction: 0.72).delay(Double(order) * 0.014)
+                    reduceMotion ? nil : .spring(response: 0.26, dampingFraction: 0.9).delay(Double(min(order, 8)) * 0.008)
                 withAnimation(pop) { shown = true }
             }
     }

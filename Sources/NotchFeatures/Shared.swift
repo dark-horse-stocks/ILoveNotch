@@ -71,7 +71,7 @@ public struct FeatureUnavailableView: View {
             Text(title).themeFont(.body, .headline)
             Text(message)
                 .themeFont(.body, .caption)
-                .foregroundStyle(.themeInk.opacity(0.6))
+                .foregroundStyle(.themeSecondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 320)
             if let action {

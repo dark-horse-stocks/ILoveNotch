@@ -50,7 +50,7 @@ struct UsageRing: View {
         let tone = Tone.of(meter.fraction, style)
         let width = size * 0.12
         ZStack {
-            Circle().stroke(.themeInk.opacity(0.1), lineWidth: width)
+            Circle().stroke(.themeInk.opacity(0.15), lineWidth: width)
             Circle()
                 .trim(from: 0, to: max(shown, 0.001))
                 .stroke(
@@ -60,9 +60,9 @@ struct UsageRing: View {
                     style: StrokeStyle(lineWidth: width, lineCap: .round)
                 )
                 .rotationEffect(.degrees(-90))
-                .shadow(color: tone.end.opacity(0.5), radius: size * 0.08)
+                .shadow(color: tone.end.opacity(0.23), radius: size * 0.045)
             Text(meter.headline)
-                .themeFont(.numbers, size: size * 0.25, weight: .bold, design: .rounded)
+                .themeFont(.numbers, size: size * 0.27, weight: .bold, design: .rounded)
                 .monospacedDigit()
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
@@ -91,14 +91,14 @@ struct MeterBar: View {
         let tone = Tone.of(meter.fraction, style)
         let fill = LinearGradient(colors: [tone.start, tone.end], startPoint: .leading, endPoint: .trailing)
         Capsule()
-            .fill(.themeInk.opacity(0.1))
+            .fill(.themeInk.opacity(0.15))
             .frame(height: height)
             .overlay(alignment: .leading) {
                 GeometryReader { track in
                     Capsule()
                         .fill(fill)
                         .frame(width: max(height, track.size.width * min(max(meter.fraction, 0), 1)))
-                        .shadow(color: tone.end.opacity(0.4), radius: 2)
+                        .shadow(color: tone.end.opacity(0.2), radius: 1)
                 }
             }
             .animation(.spring(response: 0.6, dampingFraction: 0.8), value: meter.fraction)

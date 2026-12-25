@@ -367,23 +367,57 @@ private struct GeneralPage: View {
 private struct AppearancePage: View {
     @Bindable var preferences: NotchPreferences
     let previewAnimation: () -> Void
+    @State private var previousRow: (order: [FeatureID], hidden: Set<FeatureID>)?
+
+    private func arrange(_ ids: [FeatureID]) {
+        previousRow = (preferences.tabOrder, preferences.drawerOnly)
+        preferences.arrangeFavorites(ids)
+    }
 
     var body: some View {
         SettingsPage(page: .appearance) {
+            Section {
+                HStack {
+                    Menu("Arrange tabs") {
+                        Button("Everyday") { arrange([.home, .media, .shelf, .calendar, .notes]) }
+                        Button("Focus") { arrange([.home, .timer, .tasks, .notes, .media]) }
+                        Button("Developer") { arrange([.agents, .usage, .network, .clipboard, .shelf]) }
+                        Button("Meetings") { arrange([.calendar, .notes, .prompter, .mirror, .timer]) }
+                    }
+                    if let row = previousRow {
+                        Button("Restore previous row") {
+                            preferences.restoreTabs(order: row.order, hidden: row.hidden)
+                            previousRow = nil
+                        }
+                    }
+                }
+                Text(preferences.rowTabs.map { $0.title }.joined(separator: "  ·  "))
+                    .font(.callout).foregroundStyle(.secondary)
+            } header: {
+                Text("Favourite tabs")
+            } footer: {
+                Text("Only enabled tools appear. Other apps stay in All Apps. Restore is available until you leave this page.")
+            }
             Section("Theme") {
-                ThemePicker(themeID: $preferences.themeID, glassAvailable: Self.glassAvailable)
+                ThemePicker(themeID: $preferences.themeID, glassAvailable: Self.glassAvailable, accents: preferences.themeAccents)
                     // Shows the new look right away, the way Preview shows an animation.
                     .onChange(of: preferences.themeID) { previewAnimation() }
             }
             Section {
                 let theme = Themes.theme(preferences.themeID)
-                LabeledContent("Theme", value: theme.name)
+                LabeledContent("Current theme", value: theme.name)
+                if preferences.themeAccents[theme.id] != nil {
+                    Button("Reset accent") { preferences.setAccent(nil, for: theme.id) }
+                }
                 if let choices = theme.accentChoices, !choices.isEmpty {
                     LabeledContent("Accent") {
                         AccentPicker(
                             choices: choices,
                             picked: preferences.themeAccents[theme.id] ?? theme.colors.accent.text
-                        ) { preferences.setAccent($0, for: theme.id) }
+                        ) {
+                            preferences.setAccent($0, for: theme.id)
+                            previewAnimation()
+                        }
                     }
                 }
                 if let glow = theme.surface.glow {
@@ -457,6 +491,7 @@ private struct AppearancePage: View {
 private struct ThemePicker: View {
     @Binding var themeID: String
     let glassAvailable: Bool
+    let accents: [String: String]
 
     var body: some View {
         let chosen = Themes.theme(themeID).id
@@ -467,7 +502,7 @@ private struct ThemePicker: View {
                     themeID = option.id
                 } label: {
                     VStack(spacing: 6) {
-                        ThemePreview(theme: option)
+                        ThemePreview(theme: option.withAccent(accents[option.id]))
                             .overlay {
                                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                                     .strokeBorder(
@@ -572,13 +607,14 @@ private struct AccentPicker: View {
                 } label: {
                     Circle()
                         .fill(choice.color)
-                        .frame(width: 18, height: 18)
+                        .frame(width: 20, height: 20)
                         .padding(3)
                         .overlay(Circle().strokeBorder(selected ? Color.accentColor : .clear, lineWidth: 2))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Accent \(index + 1) of \(choices.count)")
                 .accessibilityAddTraits(selected ? .isSelected : [])
+                .help(choice.text ?? "System accent")
             }
         }
     }

@@ -127,14 +127,14 @@ private struct LiveStrip: View {
                     Flow(upload: false, amount: "\(down.value) \(down.unit)").foregroundStyle(tint.downInk)
                     Flow(upload: true, amount: "\(up.value) \(up.unit)").foregroundStyle(tint.upInk)
                 }
-                .themeFont(.numbers, size: compact ? 11 : 12.5, weight: .bold, design: .rounded)
+                .themeFont(.numbers, size: compact ? 11.5 : 13, weight: .bold, design: .rounded)
                 MinuteCanvas(samples: network.recent)
                     .frame(maxWidth: .infinity)
                     .frame(height: compact ? 14 : 18)
                 if peak > 0 {
                     let speed = NetworkFeature.speed(peak)
                     Text(look.words(look == .console ? "Max" : "Peak") + " \(speed.value) \(speed.unit)")
-                        .themeFont(.body, size: compact ? 9 : 9.5, weight: .medium)
+                        .themeFont(.body, size: compact ? 10 : 11, weight: .medium)
                         .foregroundStyle(.themeSecondary)
                         .fixedSize()
                 }
@@ -167,7 +167,7 @@ private struct LiveStrip: View {
                 Text("Now").themeFont(.display, size: compact ? 12 : 14, weight: .semibold)
             } else {
                 Text(look.words("Live"))
-                    .themeFont(.body, size: compact ? 9.5 : 10.5, weight: .semibold)
+                    .themeFont(.body, size: compact ? 10 : 11, weight: .semibold)
                     .foregroundStyle(.themeSecondary)
             }
         }
@@ -216,7 +216,7 @@ private struct MinuteGraph: View {
                         .themeFont(look == .printed ? .display : .body, size: compact ? 10.5 : 12, weight: .semibold)
                     Spacer(minLength: 4)
                     ThemeSymbol("xmark")
-                        .themeFont(.body, size: compact ? 8 : 9, weight: .bold)
+                        .themeFont(.body, size: compact ? 9 : 10, weight: .bold)
                         .foregroundStyle(.themeSecondary)
                 }
                 HStack(spacing: 6) {
@@ -397,7 +397,7 @@ private struct LedgerRow: View {
                     Text(look.words(range.ledgerTitle))
                         .themeFont(
                             look == .printed ? .display : .body,
-                            size: look == .printed ? (compact ? 12.5 : 15.5) : (compact ? 11 : 12.5),
+                            size: look == .printed ? (compact ? 12.5 : 15.5) : (compact ? 11.5 : 13),
                             weight: look == .console ? .bold : .semibold
                         )
                         .background {
@@ -738,7 +738,7 @@ private struct Bars: View {
                             bucket: bucket, width: min(slot, 24), scale: room / peak,
                             slot: min(24, room * 0.2, slot * 1.5), now: index == now, order: index
                         )
-                        .opacity(hovered == nil || hovered == index ? 1 : 0.35)
+                        .opacity(hovered == nil || hovered == index ? 1 : 0.56)
                         if !compact {
                             // Every column keeps the label's room, so the bars share a baseline.
                             Color.clear.frame(width: slot, height: 11).overlay(
@@ -870,7 +870,7 @@ private struct Bar: View {
         Group {
             if bucket.upcoming {
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .stroke(.themeInk.opacity(look == .soft ? 0.28 : 0.5), style: look.dash)
+                    .stroke(.themeInk.opacity(look == .soft ? 0.20 : 0.45), style: look.dash)
                     .frame(width: width, height: slot)
             } else if bucket.traffic.total == 0 {
                 Rectangle().fill(.themeInk.opacity(0.1)).frame(width: width, height: 2)

@@ -32,7 +32,7 @@ struct PrompterView: View {
                     if prompter.script.isEmpty {
                         Text("Paste or type your script, or import a text file, Markdown, or a deck's speaker notes.")
                             .themeFont(.body, .callout)
-                            .foregroundStyle(.themeInk.opacity(0.4))
+                            .foregroundStyle(.themeSecondary)
                             .padding(.horizontal, 11)
                             .padding(.vertical, 6)
                             .allowsHitTesting(false)
