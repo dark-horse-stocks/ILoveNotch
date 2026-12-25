@@ -62,20 +62,45 @@ struct NotchView: View {
     /// the environment.
     private var theme: Theme {
         let id = preferences.themeID
-        return Themes.theme(id).withAccent(preferences.themeAccents[id]).withGlow(preferences.themeGlows[id])
+        return Themes.theme(id).styled(
+            accent: preferences.themeAccents[id], glow: preferences.themeGlows[id],
+            corner: preferences.cornerAdjustment, scale: preferences.readingScale)
+            .usingStudio(font: preferences.studioFont, symbols: preferences.studioSymbols,
+                         material: preferences.studioMaterial)
     }
 
     var body: some View {
         let presentation = engine.state.presentation
         let resting = engine.state.restingActivity
-        let size = metrics.size(for: engine.state, expanded: preferences.expandedSize)
+        let size = metrics.size(for: engine.state, expanded: preferences.panelSize(for: engine.state))
         let open = presentation.openTab != nil
         let outline = Self.shape(for: presentation, resting: resting != nil, on: metrics, radii: theme.radii)
         ZStack(alignment: .top) {
             fill(outline, glass: showsGlass(presentation), open: open)
             if let tab = presentation.openTab {
-                expanded(tab: tab, pinned: presentation.isPinned)
+                if preferences.quickView && engine.state.openedByHover && tab == .media {
+                    VStack(spacing: 6) {
+                        HStack {
+                            Text("Now Playing").themeFont(.display, size: 12, weight: .semibold)
+                            Spacer()
+                            Button {
+                                engine.send(.selectTab(.media))
+                            } label: {
+                                Label("Expand", systemImage: "arrow.up.left.and.arrow.down.right")
+                                    .themeFont(.body, size: 11, weight: .medium)
+                                    .padding(.horizontal, 10).padding(.vertical, 4)
+                                    .themePlatter(0.12, in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        content.tab(.media)
+                    }
+                    .padding(contentPadding)
                     .transition(.opacity)
+                } else {
+                    expanded(tab: tab, pinned: presentation.isPinned)
+                        .transition(.opacity)
+                }
             } else if case .transient(let activity) = presentation {
                 live(activity)
                     .transition(.opacity)
@@ -462,7 +487,7 @@ struct NotchView: View {
     /// Whether every tab's name fits the header at the notch's width, for a theme that names its
     /// tabs; otherwise they show their icons.
     private func namesFit(_ names: [String]) -> Bool {
-        let font = theme.nsFont(.body, size: Self.tabTextSize, weight: .medium)
+        let font = theme.nsFont(.body, size: Self.tabTextSize, weight: .bold)
         let width = names.reduce(0) { width, name in
             width + (name as NSString).size(withAttributes: [.font: font]).width + 2 * Self.tabTextPadding
         }
@@ -529,13 +554,18 @@ struct NotchView: View {
     /// shows a running app. With the drawer open, no tab is lit.
     private func tabBar(selected: FeatureID) -> some View {
         let row = preferences.rowTabs
-        let tabs = row.contains(selected) ? row : row + [selected]
+        // Keep a usable hit area. Overflow remains reachable through All Apps and its editor.
+        let capacity = max(1, Int((tabRoom + Self.tabSpacing) / (26 + Self.tabSpacing)))
+        let visible = Array(row.prefix(capacity))
+        let tabs = visible.contains(selected) ? visible : Array(visible.prefix(capacity - 1)) + [selected]
         let tabWidth = Self.tabWidth(count: tabs.count, room: tabRoom)
         // The terminal skin numbers its tabs like a shell's windows ("1:media 2:shelf").
         let terminal = theme.skin(.tabRow) == "terminal"
         let names = tabs.enumerated().map { index, tab in terminal ? "\(index + 1):\(tab.rawValue)" : tab.title }
         let inverted = theme.selectsOnAccent  // the open tab's text on the accent
-        let named = theme.tabLabels == .text && namesFit(names)
+        let wantsNames = preferences.tabLabels == "names"
+            || (preferences.tabLabels == "theme" && theme.tabLabels == .text)
+        let named = wantsNames && namesFit(names)
         return HStack(spacing: Self.tabSpacing) {
             ForEach(Array(zip(tabs, names)), id: \.0) { tab, name in
                 let lit = tab == selected && !drawer

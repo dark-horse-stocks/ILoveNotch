@@ -80,6 +80,14 @@ struct SettingsView: View {
     let previewAnimation: () -> Void
     let featureSettings: (FeatureID) -> AnyView?
     @Bindable var selection: SettingsSelection
+    @State private var search = ""
+
+    private func includes(_ page: SettingsSelection.Page) -> Bool {
+        let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        let keywords = page == .appearance ? "theme colour color tint accent size tabs icons corners animation" : ""
+        return query.isEmpty || (page.title + " " + page.summary + " " + keywords)
+            .localizedCaseInsensitiveContains(query)
+    }
 
     var body: some View {
         NavigationSplitView {
@@ -87,16 +95,17 @@ struct SettingsView: View {
                 AppRow().tag(SettingsSelection.Page.about)
                 Section {
                     ForEach([SettingsSelection.Page.general, .appearance, .displays, .activities], id: \.self) {
-                        SidebarRow(page: $0).tag($0)
+                        if includes($0) { SidebarRow(page: $0).tag($0) }
                     }
                 }
                 Section("Tabs") {
-                    ForEach(preferences.tabOrder, id: \.self) { feature in
+                    ForEach(preferences.tabOrder.filter { includes(.feature($0)) }, id: \.self) { feature in
                         SidebarRow(page: .feature(feature), off: !preferences.isEnabled(feature))
                             .tag(SettingsSelection.Page.feature(feature))
                     }
                 }
             }
+            .searchable(text: $search, placement: .sidebar, prompt: "Search settings")
             .frame(minWidth: 215)  // the column width modifier is ignored in a hosted split view
             .toolbar(removing: .sidebarToggle)
         } detail: {
@@ -364,6 +373,95 @@ private struct GeneralPage: View {
     }
 }
 
+private struct StudioControls: View {
+    @Bindable var preferences: NotchPreferences
+    let preview: () -> Void
+
+    var body: some View {
+        let id = preferences.themeID
+        let look = Themes.theme(id).styled(
+            accent: preferences.themeAccents[id], glow: preferences.themeGlows[id],
+            corner: preferences.cornerAdjustment, scale: preferences.readingScale)
+            .usingStudio(font: preferences.studioFont, symbols: preferences.studioSymbols,
+                         material: preferences.studioMaterial)
+        Section("Appearance Studio") {
+            Button("Use Midnight with Home and everyday tabs") {
+                preferences.themeID = "midnight"
+                preferences.setEnabled(.home, true)
+                preferences.arrangeFavorites([.home, .media, .shelf, .calendar, .notes])
+                preferences.resizeExpanded(to: CGSize(width: 520, height: 320))
+                preferences.tabLabels = "names"
+                preview()
+            }
+            HStack(spacing: 14) {
+                ThemePreview(theme: look).frame(width: 146)
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(look.name).font(.headline)
+                    Text("\(Int(preferences.expandedSize.width)) × \(Int(preferences.expandedSize.height)) pt")
+                        .monospacedDigit().foregroundStyle(.secondary)
+                    Button("Preview on display", action: preview)
+                }
+            }
+            LabeledContent("Panel size") {
+                Menu("Choose size") {
+                    Button("Compact · 440 × 260") { preferences.resizeExpanded(to: CGSize(width: 440, height: 260)) }
+                    Button("Standard · 520 × 320") { preferences.resizeExpanded(to: CGSize(width: 520, height: 320)) }
+                    Button("Spacious · 620 × 380") { preferences.resizeExpanded(to: CGSize(width: 620, height: 380)) }
+                    Button("Wide · 720 × 420") { preferences.resizeExpanded(to: CGSize(width: 720, height: 420)) }
+                }
+            }
+            Picker("Tab labels", selection: $preferences.tabLabels) {
+                Text("Theme").tag("theme")
+                Text("Icons").tag("icons")
+                Text("Names when they fit").tag("names")
+            }
+            Picker("Typeface", selection: $preferences.studioFont) {
+                Text("Theme").tag("theme")
+                Text("System").tag("default")
+                Text("Rounded").tag("rounded")
+                Text("Serif").tag("serif")
+                Text("Monospaced").tag("monospaced")
+            }
+            Picker("Icon family", selection: $preferences.studioSymbols) {
+                Text("Theme").tag("theme")
+                Text("SF Symbols").tag("island")
+                Text("Tabler").tag("black")
+                Text("Lucide").tag("glass")
+            }
+            Picker("Material", selection: $preferences.studioMaterial) {
+                Text("Theme").tag("theme")
+                Text("Solid").tag("solid")
+                if #available(macOS 26, *) { Text("Liquid Glass · dark themes").tag("glass") }
+            }
+            Picker("Text size", selection: $preferences.readingScale) {
+                Text("100%").tag(1.0)
+                Text("105%").tag(1.05)
+                Text("110%").tag(1.1)
+                Text("115%").tag(1.15)
+            }
+            Slider(value: $preferences.cornerAdjustment, in: -8...8, step: 1) {
+                Text("Lower corners · \(Int(look.radii.notchBottom)) pt")
+            }
+            Toggle("Compact player when hovering Media", isOn: $preferences.quickView)
+            Picker("Preferred live activity", selection: $preferences.activityPriority) {
+                Text("Automatic").tag("auto")
+                ForEach(preferences.tabs, id: \.self) { tab in Text(tab.title).tag(tab.rawValue) }
+                Text("Hide ongoing activities").tag("hidden")
+            }
+            Button("Reset layout and text") {
+                preferences.resizeExpanded(to: NotchPreferences.defaultExpandedSize)
+                preferences.studioFont = "theme"
+                preferences.studioMaterial = "theme"
+                preferences.studioSymbols = "theme"
+                preferences.cornerAdjustment = 0
+                preferences.readingScale = 1
+                preferences.tabLabels = "theme"
+                preferences.quickView = false
+            }
+        }
+    }
+}
+
 private struct AppearancePage: View {
     @Bindable var preferences: NotchPreferences
     let previewAnimation: () -> Void
@@ -399,6 +497,7 @@ private struct AppearancePage: View {
             } footer: {
                 Text("Only enabled tools appear. Other apps stay in All Apps. Restore is available until you leave this page.")
             }
+            StudioControls(preferences: preferences, preview: previewAnimation)
             Section("All Apps") {
                 Picker("Icon style", selection: $launcherStyle) {
                     Text("Theme").tag("theme")
@@ -415,6 +514,19 @@ private struct AppearancePage: View {
             Section {
                 let theme = Themes.theme(preferences.themeID)
                 LabeledContent("Current theme", value: theme.name)
+                ColorPicker("Custom accent", selection: Binding(
+                    get: {
+                        theme.styled(accent: preferences.themeAccents[theme.id], glow: nil,
+                                     corner: 0, scale: 1).colors.accent.color
+                    },
+                    set: { color in
+                        guard let rgb = NSColor(color).usingColorSpace(.sRGB) else { return }
+                        let bytes = [rgb.redComponent, rgb.greenComponent, rgb.blueComponent].map {
+                            min(255, max(0, Int(($0 * 255).rounded())))
+                        }
+                        let value = String(format: "custom:#%02X%02X%02X", bytes[0], bytes[1], bytes[2])
+                        preferences.setAccent(value, for: theme.id)
+                    }), supportsOpacity: false)
                 if preferences.themeAccents[theme.id] != nil {
                     Button("Reset accent") { preferences.setAccent(nil, for: theme.id) }
                 }
@@ -511,7 +623,7 @@ private struct ThemePicker: View {
                     themeID = option.id
                 } label: {
                     VStack(spacing: 6) {
-                        ThemePreview(theme: option.withAccent(accents[option.id]))
+                        ThemePreview(theme: option.styled(accent: accents[option.id], glow: nil, corner: 0, scale: 1))
                             .overlay {
                                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                                     .strokeBorder(

@@ -133,7 +133,12 @@ public final class PanelCoordinator {
 
     /// The newest ongoing activity whose feature is enabled.
     private var shownOngoing: Activity? {
-        ongoing.last { preferences.isEnabled($0.feature) }?.activity
+        let priority = preferences.activityPriority
+        if priority == "hidden" { return nil }
+        if let preferred = ongoing.last(where: {
+            $0.feature.rawValue == priority && preferences.isEnabled($0.feature)
+        }) { return preferred.activity }
+        return ongoing.last { preferences.isEnabled($0.feature) }?.activity
     }
 
     /// Opens every closed notch and closes it again, to preview the open and close animation. Only

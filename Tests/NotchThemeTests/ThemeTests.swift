@@ -21,6 +21,18 @@ private let iconSets = Set(Themes.all.map(\.icons.set)).sorted()
 /// is a new choice in Settings.
 @MainActor
 struct ThemeTests {
+    @Test func studioPreservesTheBaseTheme() {
+        for theme in Themes.all {
+            let original = theme.colors.accent.text
+            let light = theme.styled(accent: "custom:#FFFFFF", glow: nil, corner: 2, scale: 1.05)
+            let dark = theme.styled(accent: "custom:#000000", glow: nil, corner: 0, scale: 1)
+            #expect(light.colors.onAccent.color == .black)
+            #expect(dark.colors.onAccent.color == .white)
+            #expect(theme.colors.accent.text == original)
+            #expect(light.radii.notchTop == theme.radii.notchTop)
+        }
+    }
+
     @Test func midnightPalette() {
         let theme = Themes.theme("midnight")
         #expect(theme.id == "midnight")

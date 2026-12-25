@@ -19,9 +19,9 @@ jobs:
           submodules: recursive
           persist-credentials: false
       - run: brew install xcodegen
-      - run: make build CONFIGURATION=Debug XCODEBUILD_ARGS='ONLY_ACTIVE_ARCH=YES'
+      - run: bash scripts/design-preview.sh --build-only
       - run: make test TEST_FLAGS=--no-parallel
-      - run: ditto -c -k --keepParent .build/xcode/Build/Products/Debug/ILoveNotch.app ILoveNotch-preview.zip
+      - run: ditto -c -k --keepParent .build/design-preview/Build/Products/Debug/ILoveNotch.app ILoveNotch-preview.zip
       - uses: actions/upload-artifact@v4
         with:
           name: ILoveNotch-preview-${{ github.sha }}

@@ -331,6 +331,9 @@ struct CalendarView: View {
             EventRow(calendar: calendar, event: event, now: now, isNext: isNext, height: compact ? 21 : 23) {
                 withAnimation(spring) { editing = event.id }
             }
+            .background {
+                if isNext { Color.clear.themePlatter(0.08, in: RoundedRectangle(cornerRadius: 8)) }
+            }
             .transition(.opacity)
         }
     }

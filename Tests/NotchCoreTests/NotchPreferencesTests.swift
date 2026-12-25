@@ -7,6 +7,21 @@ import Testing
 
 @MainActor
 struct NotchPreferencesTests {
+    @Test func hoverPlayerExpandsOnExplicitSelection() {
+        let prefs = NotchPreferences(defaults: defaults)
+        var state = NotchState()
+        _ = state.handle(.show)
+        _ = state.handle(.pointerEntered)
+        _ = state.handle(.deadline(.hoverDwell))
+        #expect(state.openedByHover)
+        #expect(prefs.panelSize(for: state) == prefs.expandedSize)
+        prefs.quickView = true
+        #expect(prefs.panelSize(for: state).height == 210)
+        _ = state.handle(.selectTab(.media))
+        #expect(!state.openedByHover)
+        #expect(prefs.panelSize(for: state) == prefs.expandedSize)
+    }
+
     @Test func favoritesKeepPrivacyChoicesAndRestoreOrder() {
         let prefs = NotchPreferences(defaults: defaults, unavailable: [.agents])
         prefs.moveToDrawer(.notes)

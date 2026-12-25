@@ -186,6 +186,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func section(_ rows: some View) -> AnyView { AnyView(Section { rows }) }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let preview = Bundle.main.bundleIdentifier == "cafe.opennotch.app.designpreview"
+        let firstPreview = preview && !UserDefaults.standard.bool(forKey: "studio.started")
+        if firstPreview {
+            preferences.themeID = "midnight"
+            preferences.setEnabled(.home, true)
+            preferences.arrangeFavorites([.home, .media, .shelf, .calendar, .notes])
+            preferences.resizeExpanded(to: CGSize(width: 520, height: 320))
+            preferences.tabLabels = "names"
+            preferences.quickView = true
+            UserDefaults.standard.set(true, forKey: "studio.started")
+        }
         Themes.registerFonts()  // before the notch first draws in a theme's font
         let content = NotchContent(
             tab: { [unowned self] in self.tabView(for: $0) },
@@ -292,7 +303,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.updateSystemActivities()
             }
         }
-        statusItem = StatusItemController(updater: updater) { [weak self] in self?.settings.show($0) }
+        statusItem = StatusItemController(
+            updater: updater, preferences: preferences, home: home, coordinator: coordinator
+        ) { [weak self] in self?.settings.show($0) }
+        if firstPreview {
+            coordinator.open(.home)
+            coordinator.pin(.home)
+        }
     }
 
     /// Show in Notch links from scripts and other apps: ilovenotch://show?title=….

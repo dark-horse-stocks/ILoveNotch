@@ -20,7 +20,73 @@ struct AppDrawer: View {
     /// Starts editing, or ends it.
     let edit: () -> Void
 
+    @State private var query = ""
+    @AppStorage("launcher.list") private var listMode = false
+
+    private var matches: [FeatureID] {
+        if editor != nil { return preferences.tabOrder }
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        return preferences.tabOrder.filter {
+            term.isEmpty || $0.title.localizedCaseInsensitiveContains(term)
+                || ($0 == .media && "music".localizedCaseInsensitiveContains(term))
+                || ($0 == .shelf && "files".localizedCaseInsensitiveContains(term))
+        }
+    }
+
     var body: some View {
+        VStack(spacing: 8) {
+            if editor == nil {
+                HStack(spacing: 8) {
+                    ThemeSymbol("magnifyingglass").foregroundStyle(.themeSecondary)
+                    TextField("Find an app", text: $query)
+                        .textFieldStyle(.plain)
+                        .onSubmit { if let first = matches.first { open(first) } }
+                    if !query.isEmpty {
+                        Button { query = "" } label: { ThemeSymbol("xmark.circle.fill") }
+                            .accessibilityLabel("Clear search")
+                    }
+                    Button { listMode.toggle() } label: {
+                        ThemeSymbol(listMode ? "square.grid.2x2" : "list.bullet")
+                    }
+                    .help(listMode ? "Grid view" : "List view")
+                    Button("Edit", action: edit)
+                }
+                .buttonStyle(.plain)
+                .themeFont(.body, size: 12, weight: .medium)
+                .padding(.horizontal, 10).padding(.vertical, 6)
+                .themePlatter(0.08, in: RoundedRectangle(cornerRadius: 10))
+            }
+            if matches.isEmpty && editor == nil {
+                Text("No matching apps").foregroundStyle(.themeSecondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if listMode && editor == nil {
+                ScrollView {
+                    LazyVStack(spacing: 4) {
+                        ForEach(matches, id: \.self) { app in
+                            Button { open(app) } label: {
+                                HStack(spacing: 10) {
+                                    ThemeIcon(app, size: 16).frame(width: 22)
+                                    Text(app.title).themeFont(.body, size: 13, weight: .medium)
+                                    Spacer()
+                                    Text(!preferences.isEnabled(app) ? "Off" :
+                                        preferences.rowTabs.contains(app) ? "Favourite" : "")
+                                        .themeFont(.body, size: 11).foregroundStyle(.themeSecondary)
+                                    ThemeSymbol("chevron.right").themeFont(.body, size: 10)
+                                }
+                                .padding(.horizontal, 10).padding(.vertical, 7)
+                                .themePlatter(app == current ? 0.14 : 0.05, in: RoundedRectangle(cornerRadius: 9))
+                                .contentShape(Rectangle())
+                            }.buttonStyle(.plain)
+                        }
+                    }
+                }
+            } else {
+                launcher
+            }
+        }
+    }
+
+    private var launcher: some View {
         ViewThatFits(in: .vertical) {
             grid(compact: false)
             grid(compact: true)
@@ -30,7 +96,7 @@ struct AppDrawer: View {
     }
 
     private func grid(compact: Bool) -> some View {
-        let apps = preferences.tabOrder
+        let apps = matches
         let width: CGFloat = compact ? 54 : 66
         return LazyVGrid(
             columns: [GridItem(.adaptive(minimum: width, maximum: width), spacing: compact ? 2 : 6)],
@@ -46,7 +112,7 @@ struct AppDrawer: View {
                 }
                 .modifier(Entrance(order: index))
             }
-            editTile(compact: compact).modifier(Entrance(order: apps.count))
+            if editor != nil { editTile(compact: compact).modifier(Entrance(order: apps.count)) }
         }
         .padding(.vertical, 2)
         // A tab dragged down from the row lights the grid it would drop into.

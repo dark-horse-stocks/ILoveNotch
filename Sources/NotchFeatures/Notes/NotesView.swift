@@ -19,6 +19,7 @@ struct NotesView: View {
     @FocusState private var listFocused: Bool
     /// Search was opened from its icon; it also stays open while it has text.
     @State private var searching = false
+    @State private var pageOnly = false
     @State private var searchHovering = false
     /// The page asked for the keyboard (a click, ⏎, or ⌘N), until the editor lets it go.
     @State private var editing = false
@@ -39,10 +40,34 @@ struct NotesView: View {
                     : "Jot something down. Notes stay on this Mac as plain text.",
                 action: (label: "New Note", perform: newNote))
         } else {
-            HStack(spacing: 10) {
-                list.frame(width: 142)
-                if let note = notes.selected {
-                    NotePage(notes: notes, note: note, editorFocused: $editorFocused, edit: edit)
+            GeometryReader { area in
+                HStack(spacing: 10) {
+                    if !pageOnly || notes.selected == nil {
+                        list.frame(width: min(208, max(142, area.size.width * 0.35)))
+                    }
+                    if let note = notes.selected {
+                        VStack(spacing: 4) {
+                            if area.size.height >= 148 || pageOnly {
+                                HStack(spacing: 8) {
+                                    Button {
+                                        withAnimation(slide) { pageOnly.toggle() }
+                                    } label: {
+                                        ThemeSymbol(pageOnly ? "sidebar.left" : "arrow.up.left.and.arrow.down.right")
+                                            .frame(width: 24, height: 20)
+                                    }
+                                    .help(pageOnly ? "Show notes" : "Focus on this note")
+                                    Text(note.title).lineLimit(1).themeFont(.display, size: 12, weight: .semibold)
+                                    Spacer(minLength: 0)
+                                    Button(action: newNote) {
+                                        ThemeSymbol("square.and.pencil").frame(width: 24, height: 20)
+                                    }.help("New note")
+                                }
+                                .themeFont(.body, size: 12)
+                                .buttonStyle(.plain)
+                            }
+                            NotePage(notes: notes, note: note, editorFocused: $editorFocused, edit: edit)
+                        }
+                    }
                 }
             }
             .takesKeyboard(editing)
@@ -141,6 +166,7 @@ struct NotesView: View {
         ZStack {
             Button("New Note", action: newNote).keyboardShortcut("n", modifiers: .command)
             Button("Search Notes") {
+                pageOnly = false
                 if searching { searchFocused = true } else { openSearch() }
             }
             .keyboardShortcut("f", modifiers: .command)
@@ -168,7 +194,7 @@ struct NotesView: View {
                             .id(note.id)
                         }
                         if notes.visibleNotes.isEmpty {
-                            Text("No matches").themeFont(.body, .caption).foregroundStyle(.themeInk.opacity(0.5))
+                            Text("No matches").themeFont(.body, .caption).foregroundStyle(.themeSecondary)
                                 .padding(6)
                         }
                     }

@@ -225,8 +225,26 @@ public final class NotchPreferences {
     /// App Sandbox can't run.
     public let available: [FeatureID]
 
+    public var studioFont: String { didSet { defaults.set(studioFont, forKey: "studio.font") } }
+    public var studioSymbols: String { didSet { defaults.set(studioSymbols, forKey: "studio.symbols") } }
+    public var studioMaterial: String { didSet { defaults.set(studioMaterial, forKey: "studio.material") } }
+    public var tabLabels: String { didSet { defaults.set(tabLabels, forKey: "studio.labels") } }
+    public var activityPriority: String { didSet { defaults.set(activityPriority, forKey: "studio.priority") } }
+    public var cornerAdjustment: Double { didSet { defaults.set(cornerAdjustment, forKey: "studio.corner") } }
+    public var readingScale: Double { didSet { defaults.set(readingScale, forKey: "studio.scale") } }
+    public var quickView: Bool { didSet { defaults.set(quickView, forKey: "studio.quick") } }
+
+
     public init(defaults: UserDefaults = .standard, unavailable: Set<FeatureID> = []) {
         self.defaults = defaults
+        studioFont = defaults.string(forKey: "studio.font") ?? "theme"
+        studioSymbols = defaults.string(forKey: "studio.symbols") ?? "theme"
+        studioMaterial = defaults.string(forKey: "studio.material") ?? "theme"
+        tabLabels = defaults.string(forKey: "studio.labels") ?? "theme"
+        activityPriority = defaults.string(forKey: "studio.priority") ?? "auto"
+        cornerAdjustment = min(8, max(-8, defaults.double(forKey: "studio.corner")))
+        readingScale = min(1.15, max(1, defaults.double(forKey: "studio.scale")))
+        quickView = defaults.bool(forKey: "studio.quick")
         let available = FeatureID.allCases.filter { !unavailable.contains($0) }
         self.available = available
         func features(_ key: String) -> Set<FeatureID> {
@@ -266,6 +284,11 @@ public final class NotchPreferences {
         } else {
             expandedSize = Self.defaultExpandedSize
         }
+    }
+
+    public func panelSize(for state: NotchState) -> CGSize {
+        guard quickView, state.openedByHover else { return expandedSize }
+        return CGSize(width: min(expandedSize.width, 440), height: min(expandedSize.height, 210))
     }
 
     /// Resizes the open notch, keeping it within the minimum and maximum.
@@ -343,6 +366,15 @@ public final class NotchPreferences {
 
     /// Restores every preference to its default.
     public func reset() {
+        studioFont = "theme"
+        studioSymbols = "theme"
+        studioMaterial = "theme"
+        defaults.removeObject(forKey: "launcher.list")
+        tabLabels = "theme"
+        activityPriority = "auto"
+        cornerAdjustment = 0
+        readingScale = 1
+        quickView = false
         defaults.removeObject(forKey: Self.launcherStyleKey)
         disabledFeatures = Self.offByDefault
         tabOrder = available

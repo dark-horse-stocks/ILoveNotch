@@ -150,6 +150,7 @@ private struct ShelfTile: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background {
             if selected { mark(style) }
+            else { Color.clear.themePlatter(0.055, in: RoundedRectangle(cornerRadius: 12)) }
         }
         .contentShape(Rectangle())
         .onDrag { url.flatMap { NSItemProvider(contentsOf: $0) } ?? NSItemProvider() }
@@ -158,6 +159,21 @@ private struct ShelfTile: View {
         .contextMenu {
             Button("Quick Look") { shelf.quickLook([item]) }.disabled(url == nil)
             Button("Show in Finder") { shelf.reveal(item) }.disabled(url == nil)
+            if let url {
+                Button("Copy Path") {
+                    let board = NSPasteboard.general
+                    board.clearContents()
+                    board.setString(url.path, forType: .string)
+                }
+                if let type = values?.contentType, type.conforms(to: .image) || type.conforms(to: .pdf) {
+                    Button("Open in Preview") {
+                        if let preview = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Preview") {
+                            NSWorkspace.shared.open(
+                                [url], withApplicationAt: preview, configuration: .init(), completionHandler: nil)
+                        }
+                    }
+                }
+            }
             Button("Copy") { shelf.copy([item]) }.disabled(url == nil)
             Button("AirDrop") { shelf.airDrop([item]) }.disabled(url == nil)
             if let send = shelf.sendToAndroid {

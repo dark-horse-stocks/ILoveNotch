@@ -526,35 +526,56 @@ private struct TrendChart: View {
     let points: [MetricChartPoint]
     let style: ProviderStyle
 
+    @State private var selectedDay: String?
+
+    private var index: Int? {
+        guard let selectedDay, let i = Int(selectedDay), points.indices.contains(i) else { return nil }
+        return i
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 5) {
             HStack {
-                Text("Daily usage").themeFont(.body, size: 10, weight: .medium).foregroundStyle(.themeInk.opacity(0.55))
+                Text("Daily usage").themeFont(.display, size: 12, weight: .semibold)
                 Spacer()
-                if let peak = points.max(by: { $0.value < $1.value }) {
-                    Text("Peak \(peak.readout)").themeFont(.body, size: 10).foregroundStyle(.themeInk.opacity(0.45))
+                if let index {
+                    Text("\(points[index].label) · \(points[index].readout)")
+                        .foregroundStyle(.themeInk).monospacedDigit()
+                } else if let peak = points.max(by: { $0.value < $1.value }) {
+                    Text("Peak \(peak.readout)").foregroundStyle(.themeSecondary)
                 }
             }
+            .themeFont(.body, size: 11, weight: .medium)
+            .lineLimit(1)
             let bars = LinearGradient(colors: [style.end, style.start], startPoint: .top, endPoint: .bottom)
-            // A bar's ratio width needs a category axis: numeric x gives the bars no width.
-            Chart(Array(points.enumerated()), id: \.offset) { index, point in
-                BarMark(x: .value("Day", String(index)), y: .value("Usage", point.value), width: .ratio(0.7))
+            Chart(Array(points.enumerated()), id: \.offset) { i, point in
+                BarMark(x: .value("Day", String(i)), y: .value("Usage", point.value), width: .ratio(0.72))
                     .foregroundStyle(bars)
-                    .cornerRadius(2)
+                    .cornerRadius(3)
+                    .opacity(index == nil || index == i ? 1 : 0.4)
+                    .accessibilityLabel(Text(point.label))
+                    .accessibilityValue(Text(point.readout))
             }
             .chartXAxis(.hidden)
-            .chartYAxis(.hidden)
-            .frame(height: 54)
+            .chartYAxis {
+                AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { _ in
+                    AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 4]))
+                        .foregroundStyle(.themeInk.opacity(0.18))
+                }
+            }
+            .chartXSelection(value: $selectedDay)
+            .onHover { if !$0 { selectedDay = nil } }
+            .frame(height: 68)
             HStack {
                 Text(points.first?.label ?? "")
                 Spacer()
                 Text(points.last?.label ?? "")
             }
-            .themeFont(.body, size: 9)
-            .foregroundStyle(.themeInk.opacity(0.4))
+            .themeFont(.body, size: 10)
+            .foregroundStyle(.themeSecondary)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Daily usage chart")
+        .padding(10)
+        .themePlatter(0.06, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 

@@ -237,7 +237,8 @@ struct TasksView: View {
                 } label: {
                     ThemeSymbol("plus")
                         .themeFont(.body, size: 12, weight: .semibold)
-                        .frame(width: 18, height: 20)
+                        .frame(width: 20, height: 20)
+                        .themePlatter(0.09, in: Circle())
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(PressableButtonStyle())

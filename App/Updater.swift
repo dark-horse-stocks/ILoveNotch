@@ -32,6 +32,11 @@ final class Updater {
         private let sparkle: SPUStandardUpdaterController?
 
         init() {
+            if Bundle.main.bundleIdentifier == "cafe.opennotch.app.designpreview" {
+                sourceDirectory = nil
+                sparkle = nil
+                return
+            }
             let path = Bundle.main.object(forInfoDictionaryKey: "OpenNotchSourceDirectory") as? String ?? ""
             let checkout = !path.isEmpty && FileManager.default.fileExists(atPath: path + "/scripts/update.sh")
             sourceDirectory = checkout ? URL(filePath: path, directoryHint: .isDirectory) : nil

@@ -12,6 +12,17 @@ struct ClipboardView: View {
     let clipboard: ClipboardFeature
     @Environment(\.theme) private var theme
     @State private var query = ""
+    @State private var filter = "All"
+
+    private func matches(_ item: ClipItem) -> Bool {
+        if filter == "All" { return true }
+        if filter == "Favourites" { return item.favorite }
+        if filter == "Files" {
+            if case .files = item.kind { return true }
+            return false
+        }
+        return kind(item) == filter
+    }
     @FocusState private var searching: Bool
     /// Clicking a row ticks it instead of copying it.
     @State private var selecting = false
@@ -52,7 +63,7 @@ struct ClipboardView: View {
     }
 
     private var history: some View {
-        let found = clipboard.search(query)
+        let found = clipboard.search(query).filter { matches($0) }
         return VStack(spacing: 6) {
             HStack(spacing: 6) {
                 ThemeSymbol("magnifyingglass").themeFont(.body, .caption).opacity(0.6)
@@ -63,6 +74,20 @@ struct ClipboardView: View {
                 .themeFont(.body, .body)
                 .focused($searching)
                 .onSubmit { if let first = found.first { clipboard.pick(first) } }
+                Menu {
+                    Picker("Type", selection: $filter) {
+                        ForEach(["All", "Favourites", "Text", "Link", "Image", "Files", "Color"], id: \.self) {
+                            Text($0).tag($0)
+                        }
+                    }
+                } label: {
+                    Label(filter, systemImage: "line.3.horizontal.decrease.circle")
+                        .themeFont(.body, size: 11, weight: .medium)
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .disabled(selecting)
+                .onChange(of: filter) { confirmingClear = false; shown = Self.page }
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 5)
@@ -142,8 +167,8 @@ struct ClipboardView: View {
                             confirmingClear = true
                         }
                     }
-                    .disabled(keptByClear == 0)
-                    .opacity(keptByClear == 0 ? 0.4 : 1)
+                    .disabled(keptByClear == 0 || filter != "All" || !query.isEmpty)
+                    .opacity(keptByClear == 0 || filter != "All" || !query.isEmpty ? 0.4 : 1)
                     .onHover { if !$0 { confirmingClear = false } }
                     .help(keptByClear == 0 ? "Only favorites are left" : "Delete everything but favorites")
                 }

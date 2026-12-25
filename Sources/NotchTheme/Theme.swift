@@ -30,10 +30,12 @@ public struct Theme: Decodable, Identifiable, Sendable {
         public let colors: [ThemeColor]
         public let ink: ThemeColor
     }
-    public let fonts: Fonts
-    public let icons: Icons
+    public internal(set) var fonts: Fonts
+    public internal(set) var icons: Icons
     private let tabs: TabLabels?
-    public let radii: Radii
+    public internal(set) var radii: Radii
+    private var studioScale: Double { scaleOverride ?? 1 }
+    private var scaleOverride: Double?
     public let seekBar: SeekBar
     public let waveform: Waveform
     public let skins: Skins?
@@ -106,7 +108,7 @@ public struct Theme: Decodable, Identifiable, Sendable {
 
     /// The open notch's backing. Closed, the notch is always black, to hide in the camera housing.
     public struct Surface: Decodable, Sendable {
-        public let kind: Kind
+        public internal(set) var kind: Kind
         /// The fill, and what glass falls back to before macOS 26 and with Reduce Transparency.
         public internal(set) var color: ThemeColor
         /// A band across the top, behind the camera and the header, with the sheet below it.
@@ -158,7 +160,7 @@ public struct Theme: Decodable, Identifiable, Sendable {
         public let fill: ThemeColor
         public internal(set) var accent: ThemeColor
         /// Text and icons on an accent fill.
-        public let onAccent: ThemeColor
+        public internal(set) var onAccent: ThemeColor
         /// The prompter's current word and search matches; the accent when a theme has none.
         public let highlight: ThemeColor?
         /// The prompter's current word on the highlight; the ink without one.
@@ -170,6 +172,44 @@ public struct Theme: Decodable, Identifiable, Sendable {
     public struct Closed: Decodable, Sendable {
         /// Text and icons on black, for a light theme whose ink is dark.
         public let ink: ThemeColor
+    }
+
+    /// Mix only presentation values. The selected skin and its data remain unchanged.
+    public func usingStudio(font: String, symbols: String, material: String) -> Theme {
+        var result = self
+        if let design = Face.Design(rawValue: font) {
+            let face = Face(family: "system", design: design, weight: nil, scale: nil)
+            result.fonts = Fonts(display: face, body: face, mono: fonts.mono, numbers: fonts.numbers)
+        }
+        if let source = Themes.all.first(where: { $0.id == symbols }) {
+            result.icons = source.icons
+        }
+        if material == "solid" { result.surface.kind = .solid }
+        if #available(macOS 26, *), material == "glass", appearance == .dark {
+            result.surface.kind = .glass
+        }
+        return result
+    }
+
+    /// Studio colours use a separate prefix so ordinary presets retain their allow-list.
+    public func styled(accent: String?, glow: Double?, corner: Double, scale: Double) -> Theme {
+        var result = withAccent(accent).withGlow(glow)
+        result.scaleOverride = min(1.15, max(1, scale))
+        if corner != 0 {
+            result.radii = Radii(notchTop: radii.notchTop,
+                                 notchBottom: max(0, min(40, radii.notchBottom + corner)))
+        }
+        guard let accent, accent.hasPrefix("custom:#"), accent.count == 14,
+              let rgb = UInt32(accent.suffix(6), radix: 16),
+              let color = ThemeColor.parse(String(accent.dropFirst(7))) else { return result }
+        func linear(_ shift: UInt32) -> Double {
+            let c = Double((rgb >> shift) & 255) / 255
+            return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+        }
+        let luminance = 0.2126 * linear(16) + 0.7152 * linear(8) + 0.0722 * linear(0)
+        result.colors.accent = ThemeColor(color)
+        result.colors.onAccent = ThemeColor(luminance > 0.179 ? .black : .white)
+        return result
     }
 
     /// The glow at the strength the user set, held between 0 and 1; nil keeps the theme's own.
@@ -435,7 +475,7 @@ public struct ThemeColor: Decodable, Sendable {
         self.text = text
     }
 
-    private init(_ color: Color) {
+    fileprivate init(_ color: Color) {
         self.color = color
         self.text = nil
     }
@@ -464,7 +504,7 @@ extension Theme {
     ) -> Font {
         let face = fonts[role]
         let weight = face.weight?.font ?? weight
-        let size = size * (face.scale ?? 1)
+        let size = size * (face.scale ?? 1) * studioScale
         if face.isSystem {
             return .system(size: size, weight: weight, design: design ?? face.design?.font ?? .default)
         }
@@ -506,9 +546,19 @@ extension Theme {
     public func nsFont(_ role: Fonts.Role, size: CGFloat, weight: Font.Weight = .regular) -> NSFont {
         let face = fonts[role]
         let weight = face.weight?.font ?? weight
-        let size = size * (face.scale ?? 1)
+        let size = size * (face.scale ?? 1) * studioScale
         if face.isSystem {
-            return .systemFont(ofSize: size, weight: NSFont.Weight(Self.weightTraits[weight] ?? 0))
+            let system = NSFont.systemFont(ofSize: size, weight: NSFont.Weight(Self.weightTraits[weight] ?? 0))
+            guard let design = face.design else { return system }
+            let native: NSFontDescriptor.SystemDesign
+            switch design {
+            case .default: return system
+            case .monospaced: native = .monospaced
+            case .serif: native = .serif
+            case .rounded: native = .rounded
+            }
+            guard let descriptor = system.fontDescriptor.withDesign(native) else { return system }
+            return NSFont(descriptor: descriptor, size: size) ?? system
         }
         return Self.font(family: face.family, size: size, weight: weight) as NSFont
     }
@@ -517,7 +567,7 @@ extension Theme {
     /// style itself.
     public func font(_ role: Fonts.Role, _ style: Font.TextStyle) -> Font {
         let face = fonts[role]
-        if face.isSystem, face.design == nil, face.scale == nil, face.weight == nil {
+        if studioScale == 1, face.isSystem, face.design == nil, face.scale == nil, face.weight == nil {
             return .system(style)
         }
         let size = NSFont.preferredFont(forTextStyle: style.nsTextStyle).pointSize

@@ -214,6 +214,7 @@ public struct NotchState: Hashable, Sendable {
     public private(set) var suspensions: Set<SuspendReason> = []
     /// Kept in every state so a late collapse deadline can't close a notch the pointer is on.
     public private(set) var pointerInside = false
+    public private(set) var openedByHover = false
     /// Shown by the resting notch instead of hiding behind the camera housing, while its feature
     /// is enabled. One-shot activities show over it.
     public private(set) var ongoing: Activity?
@@ -237,6 +238,12 @@ public struct NotchState: Hashable, Sendable {
         }
         let before = presentation
         var effects = transition(on: event)
+        if before == .hoverArmed && event == .deadline(.hoverDwell) {
+            openedByHover = presentation.openTab == .media
+        } else if presentation.openTab != .media || event == .selectTab(.media)
+                    || event == .togglePin || event == .dragEntered {
+            openedByHover = false
+        }
         // Leaving a state cancels the deadline it owned, so at most one deadline is ever pending.
         if let owned = before.deadline, owned != presentation.deadline, event != .deadline(owned) {
             effects.insert(.cancel(owned), at: 0)

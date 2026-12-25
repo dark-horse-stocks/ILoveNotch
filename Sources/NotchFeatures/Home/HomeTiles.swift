@@ -34,11 +34,24 @@ public final class HomeFeature: NotchFeature {
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        tileSizes = defaults.dictionary(forKey: "home.tileSizes") as? [String: String] ?? [:]
         // A name this version doesn't know (from a newer one) is skipped, and a tile is on Home once.
         var seen = Set<HomeTile>()
         tiles =
             defaults.stringArray(forKey: Self.tilesKey)?.compactMap(HomeTile.init(rawValue:))
             .filter { seen.insert($0).inserted } ?? HomeTile.defaults
+    }
+
+    public var tileSizes: [String: String] = [:] {
+        didSet { defaults.set(tileSizes, forKey: "home.tileSizes") }
+    }
+
+    public func applyLayout(_ order: [String], sizes: [String: String]) {
+        var seen = Set<HomeTile>()
+        tiles = order.compactMap(HomeTile.init(rawValue:)).filter { seen.insert($0).inserted }
+        tileSizes = sizes
+        editing = nil
+        page = 0
     }
 
     /// Adds a tile after the others.

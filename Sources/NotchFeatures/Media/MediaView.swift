@@ -110,8 +110,15 @@ struct MediaView: View {
     {
         let animating = now.isPlaying && !reduceMotion
         return VStack(spacing: 8) {
-            HStack(alignment: .top, spacing: 16) {
+            HStack(alignment: .top, spacing: inline ? 10 : 14) {
                 artwork(size)
+                    .overlay {
+                        if size >= 84 && theme.controls?.style != .outline {
+                            RoundedRectangle(cornerRadius: coverRadius(size), style: .continuous)
+                                .strokeBorder(.themeInk.opacity(0.12), lineWidth: 0.5)
+                                .allowsHitTesting(false)
+                        }
+                    }
                 details(now, inline: inline, large: size >= 84)
                     .frame(height: size)
                 if inline {
@@ -207,7 +214,9 @@ struct MediaView: View {
             large ? [now.artist, now.album].compactMap { $0 }.joined(separator: " · ") : now.artist ?? now.album
         return VStack(alignment: .leading, spacing: 3) {
             Text(now.title)
-                .themeFont(.display, size: large ? 22 : 16, weight: .semibold)
+                .themeFont(.display, size: large ? 20 : 16, weight: .semibold)
+                .minimumScaleFactor(0.85)
+                .help(now.title)
                 .lineLimit(1)
                 .id(now.title)
                 .transition(.push(from: .bottom))

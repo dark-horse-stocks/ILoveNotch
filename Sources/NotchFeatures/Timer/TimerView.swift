@@ -94,7 +94,7 @@ struct TimerView: View {
             }
             .fixedSize()
             .themeFont(.body, size: 11.5, weight: .semibold)
-            .themeSelectionInk(chosen, unlit: 0.62)
+            .themeSelectionInk(chosen, unlit: 0.8)
             .padding(.horizontal, 6)
             .frame(maxWidth: .infinity, minHeight: 24)
             .background {

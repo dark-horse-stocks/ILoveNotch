@@ -78,7 +78,7 @@ struct NetworkView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let compact = proxy.size.height < 140
+            let compact = proxy.size.height < 150 || proxy.size.width < 360
             VStack(spacing: compact ? 5 : 8) {
                 LiveStrip(network: network, compact: compact, open: $minute)
                 HStack(spacing: compact ? 8 : 10) {
@@ -91,7 +91,11 @@ struct NetworkView: View {
                                 .transition(.opacity)
                         }
                     }
-                    .frame(width: min(max(proxy.size.width * 0.44, 132), 236))
+                    .frame(width: min(max(proxy.size.width * 0.42, 132), 236))
+                    if !compact {
+                        Rectangle().fill(.themeInk.opacity(0.13)).frame(width: 1)
+                            .padding(.vertical, 5).accessibilityHidden(true)
+                    }
                     Page(network: network, compact: compact)
                 }
             }

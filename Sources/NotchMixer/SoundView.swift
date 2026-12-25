@@ -30,6 +30,7 @@ public struct SoundView: View {
                 rule.padding(.horizontal, slim ? 6 : 9)
                 MasterSection(mixer: mixer, slim: slim, details: names)
                     .frame(width: slim ? 158 : 172)
+                    .themePlatter(0.05, in: RoundedRectangle(cornerRadius: 12))
             }
         }
         .overlay(alignment: .top) {

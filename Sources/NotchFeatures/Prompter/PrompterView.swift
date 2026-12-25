@@ -27,7 +27,7 @@ struct PrompterView: View {
                 .scrollContentBackground(.hidden)
                 .accessibilityLabel("Script")
                 .padding(6)
-                .themePlatter(0.06, in: RoundedRectangle(cornerRadius: 8))
+                .themePlatter(0.09, in: RoundedRectangle(cornerRadius: 12))
                 .overlay(alignment: .topLeading) {
                     if prompter.script.isEmpty {
                         Text("Paste or type your script, or import a text file, Markdown, or a deck's speaker notes.")

@@ -121,15 +121,23 @@ public struct HomeView: View {
     }
 
     /// Every shown tile's page and frame. Four columns and three rows, the right pair half the width,
-    /// or 240 pt (58% when narrower) so its small tiles keep about 116 pt each, the left pair giving way;
+    /// or 240 pt (53% when narrower) so its small tiles keep about 116 pt each, the left pair giving way;
     /// with the first six that's the song over the script on the left, and on the right the event, then
     /// the tasks beside the small cards. In a short notch, every tile one of two cells a row (three in a
     /// wide notch), two rows a page.
-    static func layout(_ shown: [HomeTile], in size: CGSize) -> (tiles: [Placed], pages: Int) {
+    static func layout(_ shown: [HomeTile], in size: CGSize, sizes: [String: String] = [:]) -> (tiles: [Placed], pages: Int) {
         let short = size.height < bentoHeight
         let columns = short ? (size.width >= 560 ? 3 : 2) : 4
         let rows = short ? 2 : 3
-        let spans = shown.map { short ? TileSize(columns: 1, rows: 1) : $0.size }
+        let spans = shown.map { tile -> TileSize in
+            if short { return TileSize(columns: 1, rows: 1) }
+            switch sizes[tile.rawValue] {
+            case "wide": return TileSize(columns: 2, rows: max(1, tile.size.rows))
+            case "large": return TileSize(columns: 2, rows: 2)
+            case "full": return TileSize(columns: 4, rows: max(1, tile.size.rows))
+            default: return tile.size
+            }
+        }
         let slots = HomeTile.pack(spans, columns: columns, rows: rows)
         let widths: [CGFloat]
         if short {
@@ -162,7 +170,7 @@ public struct HomeView: View {
     /// The pages side by side, one in view, turned a page at a time; dots under them when there's more
     /// than one.
     private func pager(_ shown: [HomeTile], in size: CGSize) -> some View {
-        let layout = Self.layout(shown, in: size)
+        let layout = Self.layout(shown, in: size, sizes: home.tileSizes)
         return ScrollViewReader { reader in
             ScrollView(.horizontal) {
                 // Apart by more than the margin below, so a page's card shadows never show on the next.
@@ -365,7 +373,7 @@ public struct HomeView: View {
         withAnimation(motion) {
             home.add(tile)
             home.editing = .arranging
-            home.page = Self.layout(shown, in: size).tiles.first { $0.tile == tile }?.page
+            home.page = Self.layout(shown, in: size, sizes: home.tileSizes).tiles.first { $0.tile == tile }?.page
         }
     }
 
@@ -384,6 +392,22 @@ public struct HomeView: View {
     }
 
     @ViewBuilder private func menu(_ tile: HomeTile) -> some View {
+        Menu("Card size") {
+            ForEach(["automatic", "wide", "large", "full"], id: \.self) { choice in
+                Button {
+                    home.tileSizes[tile.rawValue] = choice
+                    home.page = 0
+                } label: {
+                    let name = choice == "full" ? "Full width" : choice.capitalized
+                    if (home.tileSizes[tile.rawValue] ?? "automatic") == choice {
+                        Label(name, systemImage: "checkmark")
+                    } else {
+                        Text(name)
+                    }
+                }
+            }
+        }
+        Divider()
         if home.editing == nil {
             Button("Edit Home…") { edit(.arranging) }
         } else {
